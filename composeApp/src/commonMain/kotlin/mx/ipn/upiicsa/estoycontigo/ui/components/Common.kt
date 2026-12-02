@@ -101,19 +101,19 @@ fun EmotionCard(emotion: Emotion, selected: Boolean, onClick: () -> Unit, modifi
     Surface(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 96.dp)
+            .heightIn(min = 120.dp)
             .semantics {
                 this.selected = selected
                 contentDescription = "${emotion.label}. ${emotion.description}"
             },
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) c.container else MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) c.base else MaterialTheme.colorScheme.outlineVariant),
+        color = c.container,
+        border = androidx.compose.foundation.BorderStroke(if (selected) 3.dp else 1.dp, if (selected) c.onContainer else c.base),
     ) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            EmotionFace(emotion, size = 40)
+            EmotionFace(emotion, size = 64, animated = selected)
             Spacer(Modifier.padding(top = 6.dp))
-            Text(emotion.label, style = MaterialTheme.typography.labelLarge, color = if (selected) c.onContainer else MaterialTheme.colorScheme.onSurface)
+            Text(emotion.label, style = MaterialTheme.typography.titleMedium, color = c.onContainer)
         }
     }
 }
