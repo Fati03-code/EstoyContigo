@@ -9,7 +9,7 @@ Herramienta: Devin (Cognition AI), agente de ingeniería de software. Uso: gener
 | 3 | Persistencia y offline-first | Room como SSOT, `isSynced`, `SyncManager` con Mutex y WorkManager | Requisito propuesto por el equipo |
 | 4 | Hardware | Acelerómetro (agitar y movimiento en respiración), cámara (foto del día) y GPS (directorio) | Propuesta del equipo |
 | 5 | Nube | Firebase vía REST para compartir código con iOS; reglas por usuario | Claves fuera del repo |
-| 6 | Interfaz | Tema de colores neutros por emoción y mascota Michi dibujada con Canvas | Mascota gato propuesta por el equipo |
+| 6 | Interfaz | Tema de colores neutros por emoción y mascota Michi (gato siamés, ilustración proporcionada por el equipo) | Mascota gato propuesta por el equipo |
 | 7 | Seguridad clínica | `RiskDetector` conservador, SOS global, aviso de no sustitución | Revisar frases con orientación psicológica |
 | 8 | Pruebas | 26 pruebas automáticas y E2E con Firebase Emulator; 4 fallos corregidos (ver matriz) | — |
 | 9 | Release | APK/AAB firmado con keystore fuera del repo, R8 activado | Cada equipo debe guardar su keystore de forma segura |
