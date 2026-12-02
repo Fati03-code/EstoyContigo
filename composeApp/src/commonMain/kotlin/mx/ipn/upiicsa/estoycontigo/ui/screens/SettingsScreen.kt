@@ -174,7 +174,7 @@ fun SettingsScreen(
                     }
                     if (wipeLocal && s.pendingCount > 0) {
                         Text(
-                            "Intentaremos respaldar ${s.pendingCount} registro(s) pendiente(s) antes de borrar. Si no hay internet, se perderán.",
+                            "Primero respaldaremos ${s.pendingCount} cambio(s) pendiente(s). Si no hay internet, la sesión seguirá abierta y no se borrará nada.",
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.extra.crisis,
                             modifier = Modifier.padding(top = 8.dp),

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
@@ -83,6 +84,12 @@ class SettingsViewModel(
             return@launch
         }
         runCatching { sync.syncPending() }
+        val pending = moods.pendingCount.first()
+        if (pending > 0) {
+            _message.value = "No se pudieron respaldar $pending cambio(s). Conéctate a internet y vuelve a intentarlo, " +
+                "o usa \"Borrar mis datos\" si no necesitas la copia."
+            return@launch
+        }
         auth.signOut()
         wipeLocalData()
         _message.value = "Sesión cerrada y datos de este teléfono borrados."
