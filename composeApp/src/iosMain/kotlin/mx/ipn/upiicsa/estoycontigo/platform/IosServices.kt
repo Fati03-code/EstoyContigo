@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.platform
 
+import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
@@ -245,7 +246,18 @@ class IosReminderScheduler : ReminderScheduler {
     }
 
     override fun cancelMissingEntry() =
-        center.removePendingNotificationRequestsWithIdentifiers((0 until MISSING_DAYS).map { "$MISSING-$it" } + MISSING)
+        center.removePendingNotificationRequestsWithIdentifiers((0 until MISSING_DAYS).map { "$MISSING-$it" } + MISSING + MISSING_SOON)
+
+    override fun checkMissingSoon() {
+        val content = UNMutableNotificationContent().apply {
+            setTitle("Aún no registras tu ánimo de hoy")
+            setBody("Leono te espera. Registrarlo toma menos de un minuto.")
+            setSound(UNNotificationSound.defaultSound)
+            setUserInfo(mapOf("destination" to "mood"))
+        }
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(60.0, repeats = false)
+        center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(MISSING_SOON, content, trigger), null)
+    }
 
     override fun setExamMode(enabled: Boolean) {
         val ids = (0 until EXAM_DAYS).map { "$EXAM-$it" }
@@ -267,6 +279,7 @@ class IosReminderScheduler : ReminderScheduler {
         const val EXAM = "exam-tip"
         const val EXAM_DAYS = 14
         const val MISSING_DAYS = 14
+        const val MISSING_SOON = "missing-entry-soon"
     }
 }
 

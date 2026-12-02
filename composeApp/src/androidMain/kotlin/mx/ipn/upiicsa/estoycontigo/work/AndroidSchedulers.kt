@@ -70,6 +70,14 @@ class AndroidReminderScheduler(context: Context) : ReminderScheduler {
 
     override fun cancelMissingEntry() {
         wm.cancelUniqueWork(MISSING)
+        wm.cancelUniqueWork(MISSING_SOON)
+    }
+
+    override fun checkMissingSoon() {
+        val request = OneTimeWorkRequestBuilder<MissingEntryWorker>()
+            .setInitialDelay(1, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniqueWork(MISSING_SOON, ExistingWorkPolicy.REPLACE, request)
     }
 
     override fun setExamMode(enabled: Boolean) {
@@ -94,5 +102,6 @@ class AndroidReminderScheduler(context: Context) : ReminderScheduler {
         const val DAILY = "daily_reminder"
         const val EXAM = "exam_mode"
         const val MISSING = "missing_entry"
+        const val MISSING_SOON = "missing_entry_soon"
     }
 }

@@ -35,7 +35,7 @@ data class HomeUiState(
 )
 
 class HomeViewModel(
-    moods: MoodRepository,
+    private val moods: MoodRepository,
     private val prefs: PreferencesStore,
     private val reminders: ReminderScheduler,
 ) : ViewModel() {
@@ -44,8 +44,9 @@ class HomeViewModel(
         viewModelScope.launch {
             val s = prefs.currentSettings()
             if (s.missingReminderEnabled) {
-                val registeredToday = moods.recent(1).firstOrNull()?.let { Dates.localDate(it.createdAt) == Dates.today() } == true
+                val registeredToday = registeredToday()
                 reminders.refreshMissingEntry(s.missingReminderHour, s.missingReminderMinute, registeredToday)
+                if (!registeredToday) reminders.checkMissingSoon()
             }
         }
     }
@@ -76,8 +77,12 @@ class HomeViewModel(
             val s = prefs.currentSettings()
             prefs.setMissingReminder(true, s.missingReminderHour, s.missingReminderMinute)
             reminders.scheduleMissingEntry(s.missingReminderHour, s.missingReminderMinute)
+            if (!registeredToday()) reminders.checkMissingSoon()
         }
     }
+
+    private suspend fun registeredToday(): Boolean =
+        moods.recent(1).firstOrNull()?.let { Dates.localDate(it.createdAt) == Dates.today() } == true
 
     private fun streak(days: Set<LocalDate>, today: LocalDate): Int {
         val ordered = Dates.lastDays(60).reversed()

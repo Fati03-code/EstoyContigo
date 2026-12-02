@@ -31,6 +31,8 @@ interface ReminderScheduler {
     fun cancelMissingEntry()
     /** Para plataformas que no pueden revisar el diario al momento del aviso (iOS): omite hoy si ya hay registro. */
     fun refreshMissingEntry(hour: Int, minute: Int, registeredToday: Boolean) = Unit
+    /** Revisa en un minuto si falta el registro de hoy y, si falta, avisa. */
+    fun checkMissingSoon()
     fun setExamMode(enabled: Boolean)
 }
 

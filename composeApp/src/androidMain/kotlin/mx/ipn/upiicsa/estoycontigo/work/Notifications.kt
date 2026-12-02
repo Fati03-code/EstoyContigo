@@ -14,8 +14,8 @@ import mx.ipn.upiicsa.estoycontigo.MainActivity
 import mx.ipn.upiicsa.estoycontigo.R
 
 object Notifications {
-    const val CHANNEL_REMINDERS = "recordatorios"
-    const val CHANNEL_EXAMS = "examenes"
+    const val CHANNEL_REMINDERS = "avisos_animo"
+    const val CHANNEL_EXAMS = "avisos_examenes"
     const val EXTRA_DESTINATION = "destination"
     private const val ID_DAILY = 1001
     private const val ID_EXAM = 1002
@@ -23,12 +23,14 @@ object Notifications {
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
+        // Los canales anteriores tenían importancia normal; Android no permite subirla, así que se reemplazan.
+        listOf("recordatorios", "examenes").forEach(manager::deleteNotificationChannel)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_REMINDERS, "Recordatorio diario", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CHANNEL_REMINDERS, "Recordatorios de ánimo", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Un recordatorio amable para registrar cómo te sientes." },
         )
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_EXAMS, "Época de exámenes", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CHANNEL_EXAMS, "Época de exámenes", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Pausas breves sugeridas durante periodos de evaluación." },
         )
     }
@@ -72,6 +74,9 @@ object Notifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(pending)
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             // No se muestra contenido emocional en la pantalla de bloqueo.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
