@@ -88,7 +88,11 @@ class AuthRepository(
             current.copy(idToken = r.idToken, refreshToken = r.refreshToken, expiresAtMillis = expiry(r.expiresIn))
                 .also { prefs.saveSession(it) }
         } catch (e: RemoteException) {
-            if (e.code in 400..403) prefs.clearSession()
+            if (e.code in 400..403) {
+                // Credenciales revocadas: se pide iniciar sesión de nuevo para reanudar el respaldo.
+                prefs.clearSession()
+                prefs.setLoggedIn(false)
+            }
             null
         } catch (_: Exception) {
             null
