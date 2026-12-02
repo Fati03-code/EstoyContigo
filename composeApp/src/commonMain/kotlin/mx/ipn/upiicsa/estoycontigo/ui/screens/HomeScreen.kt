@@ -83,10 +83,8 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             if (today != null) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    SyncBadge(today.syncState)
-                                    TextButton(onClick = onRegister) { Text("Agregar otro") }
-                                }
+                                Spacer(Modifier.height(8.dp))
+                                SyncBadge(today.syncState)
                             }
                         }
                     }
@@ -95,12 +93,10 @@ fun HomeScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (s.todayEntry == null) {
-                        Button(onClick = onRegister, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                            Icon(Icons.Outlined.Edit, null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Registrar mi ánimo")
-                        }
+                    Button(onClick = onRegister, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                        Icon(Icons.Outlined.Edit, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (s.todayEntry == null) "Registrar mi ánimo" else "Agregar otro registro")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(onClick = onInterventions, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
