@@ -2,7 +2,7 @@ package mx.ipn.upiicsa.estoycontigo.domain.model
 
 enum class BreathPhaseType(val label: String) {
     INHALE("Inhala"),
-    INHALE_TOP("Inhala un poquito más"),
+    INHALE_TOP("Inhala un poco más"),
     HOLD("Sostén"),
     EXHALE("Exhala"),
 }

@@ -24,7 +24,7 @@ No recopilamos identificadores publicitarios, no usamos analítica de terceros n
 Primarias: permitirte llevar tu diario emocional, mostrarte micro-pausas y apoyo, recordarte registrar tu ánimo y, si lo eliges, respaldar tu diario. No hay finalidades secundarias.
 
 ## 4. Consentimiento
-Los datos emocionales son datos personales sensibles. Al iniciar, la app te pide aceptar este aviso de forma expresa (casilla). Crear una cuenta es opcional y requiere una acción adicional tuya. Puedes retirar el consentimiento en cualquier momento borrando tus datos.
+Los datos emocionales son datos personales sensibles. Al iniciar, la app te pide aceptar este aviso de forma expresa (casilla). Para usar la app debes crear una cuenta con tu nombre, correo y contraseña; la sesión permanece abierta hasta que la cierres en Ajustes. Si la nube no está configurada, la cuenta se guarda solo en tu teléfono (contraseña con hash y sal). Puedes retirar el consentimiento en cualquier momento borrando tus datos.
 
 ## 5. Encargados y transferencias
 Si creas cuenta, los datos se alojan en Google Firebase (Authentication, Cloud Firestore y Cloud Storage), que actúa como encargado. Los servidores pueden estar fuera de México. No hay otras transferencias.

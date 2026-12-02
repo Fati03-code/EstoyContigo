@@ -143,8 +143,8 @@ android {
         applicationId = "mx.ipn.upiicsa.estoycontigo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "1.3"
+        versionCode = 4
+        versionName = "1.4"
     }
 
     signingConfigs {

@@ -115,7 +115,7 @@ fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: Breat
                 }
             }
             InfoCard {
-                Text("Cuándo usarla: ${s.intervention.whenToUse}\n\nSi te mareas, vuelve a respirar normal. " +
+                Text("Cuándo usarla: ${s.intervention.whenToUse}\n\nSi te mareas, vuelve a respirar con normalidad. " +
                     "Puedes detenerte en cualquier momento.", style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(16.dp))

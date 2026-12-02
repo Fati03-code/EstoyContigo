@@ -3,7 +3,7 @@
 ## Principios
 1. **No sustituye atención profesional.** El aviso aparece en el onboarding (aceptación obligatoria), en Inicio y en "Acerca de".
 2. **No diagnostica.** No usa escalas clínicas ni etiquetas como "depresión". Habla de emociones cotidianas y de apoyo.
-3. **Ayuda siempre a un toque.** El botón SOS está en la barra superior de todas las pantallas y funciona sin internet y sin cuenta.
+3. **Ayuda siempre a un toque.** El botón SOS está en la barra superior de todas las pantallas y funciona sin internet y también antes de iniciar sesión.
 4. **Sin presión.** No hay rachas, puntos ni mensajes de culpa. Registrar es opcional y "todas las emociones son válidas".
 5. **Micro-intervenciones breves (1–3 min),** discretas (se pueden hacer con los ojos abiertos, sentado en el transporte) y con opción de parar en cualquier momento.
 

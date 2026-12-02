@@ -128,7 +128,7 @@ private fun SyncCard(s: HistoryUiState, onSync: () -> Unit, onAccount: () -> Uni
                 )
                 Text(
                     when {
-                        !s.signedIn -> "Crea una cuenta para respaldar tu diario (opcional)."
+                        !s.signedIn -> "Tu diario se guarda solo en este teléfono; el respaldo en la nube no está activo."
                         s.lastSyncAt > 0 -> "Último respaldo: ${Dates.dayLabel(Dates.localDate(s.lastSyncAt))} ${Dates.time(s.lastSyncAt)}"
                         else -> "Naranja = en tu teléfono · Verde = respaldado"
                     },

@@ -20,7 +20,7 @@ Total: 26 pruebas, 0 fallos.
 | ID | Caso | Pasos | Resultado esperado | Resultado |
 |---|---|---|---|---|
 | CP-01 | Onboarding con aviso | Instalar, avanzar 3 pantallas | "Comenzar" deshabilitado hasta marcar la casilla de aviso y privacidad | ✅ |
-| CP-02 | Uso sin cuenta | En "Respaldo en la nube" elegir "Usar sin cuenta" | Llega a Inicio; todas las funciones disponibles | ✅ |
+| CP-02 | Inicio de sesión obligatorio | Tras el onboarding crear cuenta con nombre; cerrar y abrir la app | No hay acceso sin cuenta; la sesión sigue abierta y Leono saluda por nombre | ✅ |
 | CP-03 | Registro offline-first | Registrar Ansiedad, motivo "Entregas" y guardar | Aparece en el Diario con etiqueta naranja "Pendiente" | ✅ (debug y release) |
 | CP-04 | Sincronización | Con cuenta en emulador de Firebase, registrar en modo avión y reconectar | Al volver la red, WorkManager sube el registro y cambia a verde | ✅ (API probada con `FirebaseEmulatorTest`) |
 | CP-05 | SOS sin internet | Modo avión → botón SOS → Línea de la Vida | Abre el marcador con 8009112000 | ✅ |

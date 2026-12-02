@@ -52,10 +52,10 @@ object CopingTips {
             "Atención a la Salud de UPIICSA puede orientarte sin costo.",
         ),
         MoodTag.LOGRO to listOf(
-            "Aunque el día pese, reconoce lo que sí lograste.",
+            "Aunque el día sea difícil, reconoce lo que sí lograste.",
         ),
         MoodTag.OTRO to listOf(
-            "Nombrar lo que sientes ya ayuda a regularlo: escríbelo en tu nota.",
+            "Nombrar lo que sientes ayuda a regularlo: escríbelo en tu nota.",
             "Haz una pausa de respiración de 1 minuto en Micro-pausas.",
         ),
     )
@@ -65,9 +65,9 @@ object CopingTips {
         MoodTag.ENTREGAS to "Celebra la entrega: date un descanso antes del siguiente pendiente.",
         MoodTag.TRANSPORTE to "Aprovecha el trayecto tranquilo para escuchar algo que disfrutes.",
         MoodTag.AMISTADES to "Agradece a esa persona; compartirlo multiplica el buen momento.",
-        MoodTag.FAMILIA to "Guarda este momento en tu diario para recordarlo en días pesados.",
+        MoodTag.FAMILIA to "Guarda este momento en tu diario para recordarlo en días difíciles.",
         MoodTag.SUENO to "Dormir bien se nota: intenta repetir la misma hora hoy.",
-        MoodTag.LOGRO to "¡Reconócelo! Escribe en tu nota qué hiciste para lograrlo.",
+        MoodTag.LOGRO to "Reconoce tu esfuerzo: escribe en tu nota qué hiciste para lograrlo.",
     )
 
     private val generalPositive = listOf(
@@ -82,7 +82,7 @@ object CopingTips {
 
     private val generalNeutral = listOf(
         "Un día normal también cuenta: toma agua y estira la espalda 30 segundos.",
-        "Piensa en algo pequeño que podrías disfrutar hoy, como una canción o un café.",
+        "Piensa en algo sencillo que podrías disfrutar hoy, como una canción o una bebida caliente.",
     )
 
     const val CRISIS_TIP = "Si sientes que no puedes más, toca SOS: hay personas disponibles las 24 horas."

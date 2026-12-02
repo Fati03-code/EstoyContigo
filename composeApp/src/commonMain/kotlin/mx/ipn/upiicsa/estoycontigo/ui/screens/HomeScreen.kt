@@ -110,7 +110,7 @@ fun HomeScreen(
                 item {
                     InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
                         Column {
-                            Text("Leono notó que han sido días pesados", style = MaterialTheme.typography.titleMedium)
+                            Text("Leono notó que han sido días difíciles", style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 "Varios de tus registros recientes han sido difíciles. No tienes que poder con todo tú sola o solo: " +
@@ -212,7 +212,7 @@ fun HomeScreen(
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Vibration, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(8.dp))
-                    Text("Tip: agita el teléfono para registrar tu ánimo rápidamente.",
+                    Text("Sugerencia: agita el teléfono para registrar tu estado de ánimo rápidamente.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(

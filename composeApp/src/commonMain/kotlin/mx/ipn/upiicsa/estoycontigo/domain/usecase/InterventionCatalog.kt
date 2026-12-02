@@ -28,7 +28,7 @@ object InterventionCatalog {
         subtitle = "4 · 4 · 4 · 4 para enfocarte",
         durationSeconds = 64,
         discreet = true,
-        whenToUse = "En el metro o el camión, o cuando te cuesta concentrarte.",
+        whenToUse = "En el Metro o el transporte público, o cuando te cuesta concentrarte.",
         kind = InterventionKind.Breathing(
             listOf(BreathPhase(INHALE, 4), BreathPhase(HOLD, 4), BreathPhase(EXHALE, 4), BreathPhase(HOLD, 4)),
         ),
@@ -77,7 +77,7 @@ object InterventionCatalog {
         subtitle = "Descarga la tensión de estar sentado",
         durationSeconds = 60,
         discreet = true,
-        whenToUse = "Después de horas en clase, en la compu o frente al cuaderno.",
+        whenToUse = "Después de horas en clase, frente a la computadora o al cuaderno.",
         kind = InterventionKind.Guided(
             listOf(
                 "Sube los hombros hacia las orejas… sostén 3 segundos… y déjalos caer.",
@@ -90,17 +90,17 @@ object InterventionCatalog {
     )
     val selfCompassion = Intervention(
         id = "compasion",
-        title = "Háblate como a un amigo",
+        title = "Háblate con amabilidad",
         subtitle = "Para cuando algo no salió como esperabas",
         durationSeconds = 90,
         discreet = true,
-        whenToUse = "Después de una mala calificación, un error o un día pesado.",
+        whenToUse = "Después de una calificación baja, un error o un día difícil.",
         kind = InterventionKind.Guided(
             listOf(
                 "Pon una mano en tu pecho si te sientes cómodo y respira lento.",
                 "Reconoce lo que pasa: «Esto es difícil para mí ahora».",
                 "Recuerda que muchos estudiantes viven algo parecido: no estás solo.",
-                "Pregúntate: ¿qué le diría a un amigo en mi lugar? Dítelo a ti.",
+                "Pregúntate: ¿qué le diría a una persona querida en mi lugar? Dítelo a ti.",
                 "Elige un paso pequeño para hoy: comer algo, descansar, pedir ayuda.",
             ),
             secondsPerStep = 18,

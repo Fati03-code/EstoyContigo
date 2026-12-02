@@ -4,9 +4,9 @@ package mx.ipn.upiicsa.estoycontigo.domain.model
 enum class Emotion(val label: String, val description: String, val isDifficult: Boolean, val intensity: Int) {
     MUY_BIEN("Muy bien", "Con energía, contento o orgulloso de algo", false, 1),
     BIEN("Bien", "Tranquilo, en paz, sin grandes pendientes", false, 2),
-    NEUTRAL("Neutral", "Ni bien ni mal, un día más", false, 3),
+    NEUTRAL("Neutral", "Ni bien ni mal, un día habitual", false, 3),
     MAL("Mal", "Preocupado, cansado, triste o frustrado", true, 4),
-    MUY_MAL("Muy mal", "Me siento rebasado y me está costando mucho", true, 5);
+    MUY_MAL("Muy mal", "Me siento abrumado y me está costando mucho", true, 5);
 
     companion object {
         private val legacy = mapOf(

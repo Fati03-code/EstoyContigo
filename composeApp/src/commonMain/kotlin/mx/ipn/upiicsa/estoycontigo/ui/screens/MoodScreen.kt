@@ -130,7 +130,7 @@ fun MoodScreen(
             SectionTitle("Nota para ti (opcional)")
             OutlinedTextField(
                 value = s.note, onValueChange = vm::setNote,
-                placeholder = { Text("¿Qué pasó hoy? Escribe lo que necesites soltar.") },
+                placeholder = { Text("¿Qué pasó hoy? Escribe lo que necesites expresar.") },
                 minLines = 3, modifier = Modifier.fillMaxWidth(),
                 isError = s.errors.containsKey(MoodValidator.FIELD_NOTE),
                 supportingText = { Text("${s.note.length}/${MoodValidator.NOTE_MAX_LENGTH}") },
@@ -227,7 +227,7 @@ private fun SavedView(
                     Leono(size = 120.dp, mood = LeonoMood.BIEN)
                     Text("Han sido días difíciles", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     Text(
-                        "Notamos varios registros pesados seguidos. Pedir apoyo es una muestra de fuerza: " +
+                        "Notamos varios registros difíciles seguidos. Pedir apoyo es una muestra de fuerza: " +
                             "Orientación Juvenil de UPIICSA ofrece atención psicológica gratuita para estudiantes.",
                         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     )
@@ -241,11 +241,11 @@ private fun SavedView(
                     Text(when {
                         saved.emotion.isDifficult -> "Gracias por darte este momento"
                         saved.emotion == Emotion.NEUTRAL -> "Gracias por registrarlo"
-                        else -> "¡Qué bueno!"
+                        else -> "Gracias por compartirlo"
                     },
                         style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        if (saved.emotion.isDifficult) "Nombrar lo que sientes ya ayuda a regularlo. ¿Te late una pausa corta?"
+                        if (saved.emotion.isDifficult) "Nombrar lo que sientes ayuda a regularlo. ¿Te gustaría hacer una pausa breve?"
                         else if (saved.emotion == Emotion.NEUTRAL) "Registrar también los días normales te ayuda a ver tus patrones."
                         else "Guardar los momentos buenos también ayuda en los días difíciles.",
                         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,

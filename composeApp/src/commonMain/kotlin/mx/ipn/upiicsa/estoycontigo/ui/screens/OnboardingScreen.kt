@@ -47,7 +47,7 @@ private data class Page(val title: String, val body: String, val mood: LeonoMood
 private val pages = listOf(
     Page(
         "Hola, soy Leono",
-        "Te acompaño en los días buenos y en los pesados: exámenes, entregas, el trayecto largo, el dinero o lo que estés viviendo.",
+        "Te acompaño en los días buenos y en los difíciles: exámenes, entregas, el trayecto largo, el dinero o lo que estés viviendo.",
         LeonoMood.MUY_BIEN,
     ),
     Page(
