@@ -25,3 +25,7 @@ data class SupportService(
 )
 
 data class GeoPoint(val latitude: Double, val longitude: Double)
+
+/** Número para el marcador; la coma es una pausa para que la extensión se marque sola tras el conmutador. */
+val SupportService.dialNumber: String?
+    get() = phone?.let { p -> phoneExtension?.let { "$p,$it" } ?: p }

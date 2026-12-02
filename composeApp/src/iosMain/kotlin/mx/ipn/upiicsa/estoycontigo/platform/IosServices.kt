@@ -281,7 +281,7 @@ class IosExternalActions : ExternalActions {
     private fun enc(s: String): String =
         (s as NSString).stringByAddingPercentEncodingWithAllowedCharacters(NSCharacterSet.URLQueryAllowedCharacterSet) ?: s
 
-    override fun dial(phone: String) = open("tel:${phone.filter { it.isDigit() || it == '*' || it == '+' }}")
+    override fun dial(phone: String) = open("tel:${phone.filter { it.isDigit() || it == '*' || it == '+' || it == ',' }}")
     override fun openWhatsApp(phone: String) = open("https://wa.me/${phone.filter { it.isDigit() }}")
     override fun sendEmail(email: String) = open("mailto:$email")
     override fun openMap(latitude: Double, longitude: Double, label: String) =

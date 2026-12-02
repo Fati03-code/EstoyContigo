@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import mx.ipn.upiicsa.estoycontigo.domain.model.SupportService
+import mx.ipn.upiicsa.estoycontigo.domain.model.dialNumber
 import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
 
 /** Contacto de apoyo psicológico de la escuela, con teléfono, correo y página siempre visibles. */
@@ -40,7 +41,7 @@ fun SchoolSupportCard(service: SupportService, actions: ExternalActions, title: 
             }
             Text(service.schedule, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                service.phone?.let { p ->
+                service.dialNumber?.let { p ->
                     Button(onClick = { actions.dial(p) }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Icon(Icons.Outlined.Call, null); Spacer(Modifier.width(6.dp)); Text("Llamar")
                     }

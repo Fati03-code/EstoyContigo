@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.domain
 
+import mx.ipn.upiicsa.estoycontigo.domain.model.dialNumber
 import mx.ipn.upiicsa.estoycontigo.data.local.DirectorySeed
 import mx.ipn.upiicsa.estoycontigo.data.local.toDomain
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
@@ -50,5 +51,10 @@ class CatalogAndGeoTest {
         assertTrue(services.any { it.category == ServiceCategory.UPIICSA })
         assertTrue(services.filter { it.category == ServiceCategory.CRISIS }.all { it.phone != null })
         assertEquals(services.size, services.map { it.id }.toSet().size)
+    }
+
+    @Test fun orientacionDialsExtensionAfterPause() {
+        val svc = DirectorySeed.services.first { it.id == "orientacion_upiicsa" }.toDomain()
+        assertEquals("5556242000,70129", svc.dialNumber)
     }
 }

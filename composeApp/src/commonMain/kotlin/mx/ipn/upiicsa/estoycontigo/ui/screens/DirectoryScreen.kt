@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
 import mx.ipn.upiicsa.estoycontigo.domain.model.SupportService
+import mx.ipn.upiicsa.estoycontigo.domain.model.dialNumber
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.GeoDistance
 import mx.ipn.upiicsa.estoycontigo.platform.AppPermission
 import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
@@ -141,7 +142,7 @@ fun ServiceCard(service: SupportService, actions: ExternalActions) {
             }
             service.address?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                service.phone?.let { phone ->
+                service.dialNumber?.let { phone ->
                     FilledTonalButton(onClick = { actions.dial(phone) }) {
                         Icon(Icons.Outlined.Call, null)
                         Spacer(Modifier.width(6.dp))
