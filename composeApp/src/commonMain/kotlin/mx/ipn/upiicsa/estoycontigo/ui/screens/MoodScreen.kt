@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -306,10 +307,12 @@ private fun ReasonSheet(
                 }
             }
             TipsCard(emotion, CopingTips.tipsFor(emotion, tags))
-            if (emotion == Emotion.MUY_MAL) {
-                OutlinedButton(onClick = { onDismiss(); onCrisis() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text("Hablar con alguien ahora (SOS)")
-                }
+            OutlinedButton(
+                onClick = { onDismiss(); onCrisis() },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTheme.extra.crisis),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Text(if (emotion == Emotion.MUY_MAL) "Hablar con alguien ahora (SOS)" else "Necesito ayuda ahora (SOS)")
             }
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Listo") }
         }
