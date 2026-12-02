@@ -8,9 +8,15 @@ import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
 import mx.ipn.upiicsa.estoycontigo.data.remote.FirebaseAuthApi
 import mx.ipn.upiicsa.estoycontigo.data.remote.RemoteException
 import mx.ipn.upiicsa.estoycontigo.data.remote.authErrorToSpanish
+import mx.ipn.upiicsa.estoycontigo.data.security.PasswordHasher
 import mx.ipn.upiicsa.estoycontigo.domain.model.AuthSession
+import mx.ipn.upiicsa.estoycontigo.domain.model.LocalAccount
 import mx.ipn.upiicsa.estoycontigo.platform.nowMillis
 
+/**
+ * Inicio de sesión obligatorio. Con Firebase configurado usa Firebase Auth; si no, una cuenta
+ * guardada solo en este teléfono (contraseña con hash y sal). La sesión dura hasta que se cierra.
+ */
 class AuthRepository(
     private val api: FirebaseAuthApi,
     private val prefs: PreferencesStore,
@@ -21,14 +27,53 @@ class AuthRepository(
     val isCloudAvailable: Boolean get() = config.isConfigured
     val session: Flow<AuthSession?> = prefs.session
 
-    suspend fun signIn(email: String, password: String): Result<AuthSession> = runAuth {
-        val r = api.signIn(email.trim(), password)
-        AuthSession(r.localId, r.email ?: email.trim(), r.idToken, r.refreshToken, expiry(r.expiresIn))
+    suspend fun hasLocalAccount(): Boolean = prefs.localAccount() != null
+
+    suspend fun signIn(email: String, password: String): Result<String> {
+        val mail = email.trim()
+        if (!config.isConfigured) {
+            val account = prefs.localAccount()
+            return when {
+                account == null -> failure("No hay una cuenta en este teléfono. Crea una para continuar.")
+                !account.email.equals(mail, ignoreCase = true) ||
+                    !PasswordHasher.verify(password, account.salt, account.passwordHash) ->
+                    failure("El correo o la contraseña no son correctos.")
+                else -> {
+                    prefs.setLoggedIn(true)
+                    Result.success(account.name)
+                }
+            }
+        }
+        return runCloud {
+            val r = api.signIn(mail, password)
+            prefs.saveSession(AuthSession(r.localId, r.email ?: mail, r.idToken, r.refreshToken, expiry(r.expiresIn)))
+            val name = r.displayName?.takeIf { it.isNotBlank() }
+                ?: prefs.currentSettings().userName.ifBlank { mail.substringBefore('@') }
+            prefs.setLoggedIn(true, name)
+            name
+        }
     }
 
-    suspend fun signUp(email: String, password: String): Result<AuthSession> = runAuth {
-        val r = api.signUp(email.trim(), password)
-        AuthSession(r.localId, r.email ?: email.trim(), r.idToken, r.refreshToken, expiry(r.expiresIn))
+    suspend fun signUp(name: String, email: String, password: String): Result<String> {
+        val mail = email.trim()
+        val cleanName = name.trim()
+        if (!config.isConfigured) {
+            val existing = prefs.localAccount()
+            if (existing != null && !existing.email.equals(mail, ignoreCase = true)) {
+                return failure("Ya existe una cuenta en este teléfono. Inicia sesión con ella o borra los datos del teléfono para empezar de nuevo.")
+            }
+            val salt = PasswordHasher.newSalt()
+            prefs.saveLocalAccount(LocalAccount(cleanName, mail, PasswordHasher.hash(password, salt), salt))
+            prefs.setLoggedIn(true, cleanName)
+            return Result.success(cleanName)
+        }
+        return runCloud {
+            val r = api.signUp(mail, password)
+            prefs.saveSession(AuthSession(r.localId, r.email ?: mail, r.idToken, r.refreshToken, expiry(r.expiresIn)))
+            runCatching { api.updateDisplayName(r.idToken, cleanName) }
+            prefs.setLoggedIn(true, cleanName)
+            cleanName
+        }
     }
 
     suspend fun sendPasswordReset(email: String): Result<Unit> = runCatching { api.sendPasswordReset(email.trim()) }
@@ -52,18 +97,18 @@ class AuthRepository(
 
     suspend fun deleteRemoteAccount(idToken: String) = api.deleteAccount(idToken)
 
-    suspend fun signOut() = refreshMutex.withLock { prefs.clearSession() }
+    suspend fun signOut() = refreshMutex.withLock {
+        prefs.clearSession()
+        prefs.setLoggedIn(false)
+    }
 
-    private suspend fun runAuth(block: suspend () -> AuthSession): Result<AuthSession> =
+    private fun <T> failure(message: String): Result<T> = Result.failure(IllegalStateException(message))
+
+    private suspend fun <T> runCloud(block: suspend () -> T): Result<T> =
         try {
-            if (!config.isConfigured) error("La nube no está configurada en esta versión de la app.")
-            val s = block()
-            prefs.saveSession(s)
-            Result.success(s)
+            Result.success(block())
         } catch (e: RemoteException) {
             Result.failure(IllegalStateException(authErrorToSpanish(e.message)))
-        } catch (e: IllegalStateException) {
-            Result.failure(e)
         } catch (e: Exception) {
             Result.failure(IllegalStateException(authErrorToSpanish(e.message ?: "")))
         }

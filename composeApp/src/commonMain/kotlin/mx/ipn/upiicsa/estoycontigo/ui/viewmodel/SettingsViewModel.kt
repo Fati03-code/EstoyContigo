@@ -30,6 +30,7 @@ data class SettingsUiState(
     val cloudAvailable: Boolean = false,
     val accelerometerAvailable: Boolean = true,
     val pendingCount: Int = 0,
+    val userName: String = "",
 )
 
 class SettingsViewModel(
@@ -45,7 +46,7 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     val state: StateFlow<SettingsUiState> = combine(prefs.settings, auth.session, moods.pendingCount) { s, session, pending ->
-        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable, pending)
+        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable, pending, s.userName)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState())
 
     private val _message = MutableStateFlow<String?>(null)
@@ -79,15 +80,16 @@ class SettingsViewModel(
 
     // NonCancellable: salir de Ajustes no debe dejar el cierre o el borrado a medias.
     /** En un teléfono compartido, [wipeLocal] evita que la siguiente cuenta vea o respalde este diario. */
-    fun signOut(wipeLocal: Boolean, onWiped: () -> Unit) = viewModelScope.launch(NonCancellable) {
+    fun signOut(wipeLocal: Boolean, onWiped: () -> Unit, onSignedOut: () -> Unit) = viewModelScope.launch(NonCancellable) {
         if (!wipeLocal) {
             auth.signOut()
             _message.value = "Sesión cerrada. Tus registros siguen en este teléfono."
+            onSignedOut()
             return@launch
         }
-        runCatching { sync.syncPending() }
+        if (auth.isCloudAvailable) runCatching { sync.syncPending() }
         val pending = moods.pendingCount.first()
-        if (pending > 0) {
+        if (auth.isCloudAvailable && pending > 0) {
             _message.value = "No se pudieron respaldar $pending cambio(s). Conéctate a internet y vuelve a intentarlo, " +
                 "o usa \"Borrar mis datos\" si no necesitas la copia."
             return@launch

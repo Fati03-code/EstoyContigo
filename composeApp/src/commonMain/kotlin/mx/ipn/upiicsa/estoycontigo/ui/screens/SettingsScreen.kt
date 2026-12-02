@@ -55,6 +55,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onPrivacy: () -> Unit,
     onAccount: () -> Unit,
+    onSignedOut: () -> Unit,
     onDataDeleted: () -> Unit,
     vm: SettingsViewModel = koinViewModel(),
 ) {
@@ -132,10 +133,12 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle("Cuenta y datos")
-            Text(s.email?.let { "Sesión: $it" } ?: "Sin cuenta: tus datos están solo en este teléfono.", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "Sesión iniciada: ${s.userName}" + (s.email?.let { " ($it)" } ?: " (cuenta guardada solo en este teléfono)"),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (s.email == null) OutlinedButton(onClick = onAccount, enabled = s.cloudAvailable) { Text("Crear cuenta / iniciar sesión") }
-                else OutlinedButton(onClick = { showSignOut = true }) { Text("Cerrar sesión") }
+                OutlinedButton(onClick = { showSignOut = true }) { Text("Cerrar sesión") }
             }
             TextButton(onClick = onPrivacy) { Text("Aviso de privacidad") }
             OutlinedButton(
@@ -158,13 +161,16 @@ fun SettingsScreen(
         )
     }
     if (showSignOut) {
-        var wipeLocal by rememberSaveable { mutableStateOf(true) }
+        var wipeLocal by rememberSaveable { mutableStateOf(s.cloudAvailable) }
         AlertDialog(
             onDismissRequest = { showSignOut = false },
             title = { Text("Cerrar sesión") },
             text = {
                 Column {
-                    Text("Si otra persona usa este teléfono, borra tus registros, fotos y ajustes para que no los vea ni se guarden en su cuenta.")
+                    Text(
+                        if (s.cloudAvailable) "Si otra persona usa este teléfono, borra tus registros, fotos y ajustes para que no los vea ni se guarden en su cuenta."
+                        else "Tus registros quedarán protegidos con tu contraseña. Si marcas la casilla, se borrarán tus registros, fotos y la cuenta de este teléfono; no existe copia en la nube.",
+                    )
                     Row(
                         Modifier.padding(top = 8.dp).toggleable(wipeLocal, role = Role.Checkbox) { wipeLocal = it },
                         verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +178,7 @@ fun SettingsScreen(
                         Checkbox(wipeLocal, null)
                         Text("Borrar también mis datos de este teléfono")
                     }
-                    if (wipeLocal && s.pendingCount > 0) {
+                    if (s.cloudAvailable && wipeLocal && s.pendingCount > 0) {
                         Text(
                             "Primero respaldaremos ${s.pendingCount} cambio(s) pendiente(s). Si no hay internet, la sesión seguirá abierta y no se borrará nada.",
                             style = MaterialTheme.typography.bodySmall,
@@ -183,7 +189,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSignOut = false; vm.signOut(wipeLocal, onDataDeleted) }) { Text("Cerrar sesión") }
+                TextButton(onClick = { showSignOut = false; vm.signOut(wipeLocal, onDataDeleted, onSignedOut) }) { Text("Cerrar sesión") }
             },
             dismissButton = { TextButton(onClick = { showSignOut = false }) { Text("Cancelar") } },
         )

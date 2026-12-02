@@ -12,6 +12,7 @@ data class AuthResponse(
     val refreshToken: String,
     val localId: String,
     val email: String? = null,
+    val displayName: String? = null,
     val expiresIn: String = "3600",
 )
 
@@ -28,6 +29,9 @@ data class PasswordResetRequest(val email: String, val requestType: String = "PA
 
 @Serializable
 data class IdTokenRequest(val idToken: String)
+
+@Serializable
+data class UpdateProfileRequest(val idToken: String, val displayName: String, val returnSecureToken: Boolean = false)
 
 @Serializable
 data class FirebaseErrorEnvelope(val error: FirebaseError? = null)

@@ -17,6 +17,7 @@ import mx.ipn.upiicsa.estoycontigo.data.remote.dto.EmailPasswordRequest
 import mx.ipn.upiicsa.estoycontigo.data.remote.dto.IdTokenRequest
 import mx.ipn.upiicsa.estoycontigo.data.remote.dto.PasswordResetRequest
 import mx.ipn.upiicsa.estoycontigo.data.remote.dto.RefreshResponse
+import mx.ipn.upiicsa.estoycontigo.data.remote.dto.UpdateProfileRequest
 
 /** Firebase Authentication (Identity Toolkit REST API). */
 class FirebaseAuthApi(private val client: HttpClient, private val config: FirebaseConfig) {
@@ -29,6 +30,10 @@ class FirebaseAuthApi(private val client: HttpClient, private val config: Fireba
 
     suspend fun sendPasswordReset(email: String) {
         postJson(config.authUrl("sendOobCode"), PasswordResetRequest(email))
+    }
+
+    suspend fun updateDisplayName(idToken: String, displayName: String) {
+        postJson(config.authUrl("update"), UpdateProfileRequest(idToken, displayName))
     }
 
     suspend fun deleteAccount(idToken: String) {

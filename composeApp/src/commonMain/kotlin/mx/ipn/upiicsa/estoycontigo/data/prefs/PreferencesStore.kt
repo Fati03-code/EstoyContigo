@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import mx.ipn.upiicsa.estoycontigo.domain.model.AuthSession
+import mx.ipn.upiicsa.estoycontigo.domain.model.LocalAccount
 import mx.ipn.upiicsa.estoycontigo.domain.model.ThemeMode
 import mx.ipn.upiicsa.estoycontigo.domain.model.UserSettings
 import okio.Path.Companion.toPath
@@ -41,6 +42,11 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         val trustedPhone = stringPreferencesKey("trusted_contact_phone")
         val lastSyncAt = longPreferencesKey("last_sync_at")
         val directorySeedVersion = intPreferencesKey("directory_seed_version")
+        val userName = stringPreferencesKey("user_name")
+        val loggedIn = booleanPreferencesKey("logged_in")
+        val localEmail = stringPreferencesKey("local_email")
+        val localPasswordHash = stringPreferencesKey("local_password_hash")
+        val localPasswordSalt = stringPreferencesKey("local_password_salt")
 
         val authUid = stringPreferencesKey("auth_uid")
         val authEmail = stringPreferencesKey("auth_email")
@@ -64,6 +70,8 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
             trustedContactName = p[Keys.trustedName] ?: "",
             trustedContactPhone = p[Keys.trustedPhone] ?: "",
             lastSyncAt = p[Keys.lastSyncAt] ?: 0L,
+            userName = p[Keys.userName] ?: "",
+            loggedIn = p[Keys.loggedIn] ?: !p[Keys.authUid].isNullOrBlank(),
         )
     }
 
@@ -101,6 +109,26 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun directorySeedVersion(): Int = dataStore.data.first()[Keys.directorySeedVersion] ?: 0
     suspend fun setDirectorySeedVersion(v: Int) = dataStore.edit { it[Keys.directorySeedVersion] = v }
+
+    suspend fun localAccount(): LocalAccount? {
+        val p = dataStore.data.first()
+        val email = p[Keys.localEmail] ?: return null
+        val hash = p[Keys.localPasswordHash] ?: return null
+        val salt = p[Keys.localPasswordSalt] ?: return null
+        return LocalAccount(p[Keys.userName] ?: "", email, hash, salt)
+    }
+
+    suspend fun saveLocalAccount(account: LocalAccount) = dataStore.edit {
+        it[Keys.userName] = account.name
+        it[Keys.localEmail] = account.email
+        it[Keys.localPasswordHash] = account.passwordHash
+        it[Keys.localPasswordSalt] = account.salt
+    }
+
+    suspend fun setLoggedIn(loggedIn: Boolean, userName: String? = null) = dataStore.edit {
+        it[Keys.loggedIn] = loggedIn
+        if (userName != null) it[Keys.userName] = userName
+    }
 
     suspend fun saveSession(session: AuthSession) = dataStore.edit {
         it[Keys.authUid] = session.uid

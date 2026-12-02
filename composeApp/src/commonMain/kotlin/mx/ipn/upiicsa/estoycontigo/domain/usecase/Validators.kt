@@ -27,11 +27,17 @@ object MoodValidator {
 object CredentialsValidator {
     const val FIELD_EMAIL = "email"
     const val FIELD_PASSWORD = "password"
+    const val FIELD_NAME = "name"
+    const val NAME_MAX_LENGTH = 40
     private val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     const val PASSWORD_MIN = 8
 
-    fun validate(email: String, password: String, isSignUp: Boolean): ValidationResult {
+    fun validate(email: String, password: String, isSignUp: Boolean, name: String? = null): ValidationResult {
         val errors = buildMap {
+            if (isSignUp && name != null) when {
+                name.isBlank() -> put(FIELD_NAME, "Escribe tu nombre para que Leono pueda saludarte")
+                name.trim().length > NAME_MAX_LENGTH -> put(FIELD_NAME, "Máximo $NAME_MAX_LENGTH caracteres")
+            }
             when {
                 email.isBlank() -> put(FIELD_EMAIL, "Campo obligatorio")
                 !emailRegex.matches(email.trim()) -> put(FIELD_EMAIL, "Escribe un correo válido (ej. nombre@alumno.ipn.mx)")

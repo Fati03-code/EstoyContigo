@@ -46,3 +46,6 @@ object Dates {
     /** Últimos [n] días, del más antiguo a hoy. */
     fun lastDays(n: Int): List<LocalDate> = (n - 1 downTo 0).map { today().minus(DatePeriod(days = it)) }
 }
+
+/** Primer nombre para saludos breves ("Ana María López" -> "Ana"). */
+fun String.firstName(): String = trim().substringBefore(' ').ifBlank { "" }

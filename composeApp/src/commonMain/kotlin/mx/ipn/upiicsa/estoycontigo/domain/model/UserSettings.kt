@@ -16,7 +16,12 @@ data class UserSettings(
     val trustedContactName: String = "",
     val trustedContactPhone: String = "",
     val lastSyncAt: Long = 0L,
+    val userName: String = "",
+    val loggedIn: Boolean = false,
 )
+
+/** Cuenta guardada solo en el teléfono cuando la nube no está configurada. */
+data class LocalAccount(val name: String, val email: String, val passwordHash: String, val salt: String)
 
 data class AuthSession(
     val uid: String,

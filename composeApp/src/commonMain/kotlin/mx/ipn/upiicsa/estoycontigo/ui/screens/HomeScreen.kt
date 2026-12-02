@@ -42,6 +42,7 @@ import mx.ipn.upiicsa.estoycontigo.ui.components.toLeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.theme.colors
 import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
+import mx.ipn.upiicsa.estoycontigo.ui.util.firstName
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.HomeViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -70,10 +71,14 @@ fun HomeScreen(
                 InfoCard(container = container) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(Dates.greeting(), style = MaterialTheme.typography.headlineSmall)
+                            val name = s.userName.firstName()
+                            Text(
+                                if (name.isBlank()) Dates.greeting() else "${Dates.greeting()}, $name",
+                                style = MaterialTheme.typography.headlineSmall,
+                            )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                if (today == null) "¿Cómo te sientes hoy? Tomarte un minuto para notarlo ya es cuidarte."
+                                if (today == null) "Hola${if (name.isBlank()) "" else ", $name"}. Soy Leono. ¿Cómo te sientes hoy? Tomarte un minuto para notarlo ya es cuidarte."
                                 else "Hoy registraste ${today.emotion.label.lowercase()}. Gracias por darte ese espacio.",
                                 style = MaterialTheme.typography.bodyMedium,
                             )

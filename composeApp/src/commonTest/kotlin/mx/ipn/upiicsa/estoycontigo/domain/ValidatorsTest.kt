@@ -49,4 +49,10 @@ class ValidatorsTest {
         assertTrue(CredentialsValidator.isValidPhone("55 1234 5678"))
         assertFalse(CredentialsValidator.isValidPhone("123"))
     }
+
+    @Test fun signUpRequiresName() {
+        val r = assertIs<ValidationResult.Invalid>(CredentialsValidator.validate("ana@alumno.ipn.mx", "12345678", isSignUp = true, name = " "))
+        assertEquals(setOf(CredentialsValidator.FIELD_NAME), r.errors.keys)
+        assertEquals(ValidationResult.Valid, CredentialsValidator.validate("ana@alumno.ipn.mx", "12345678", isSignUp = true, name = "Ana"))
+    }
 }

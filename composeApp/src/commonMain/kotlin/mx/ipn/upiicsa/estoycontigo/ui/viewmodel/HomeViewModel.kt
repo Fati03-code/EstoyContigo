@@ -26,6 +26,7 @@ data class HomeUiState(
     val sustainedDistress: Boolean = false,
     val examMode: Boolean = false,
     val totalEntries: Int = 0,
+    val userName: String = "",
 )
 
 class HomeViewModel(moods: MoodRepository, prefs: PreferencesStore) : ViewModel() {
@@ -42,6 +43,7 @@ class HomeViewModel(moods: MoodRepository, prefs: PreferencesStore) : ViewModel(
             sustainedDistress = RiskDetector.hasSustainedDistress(entries.take(5)),
             examMode = settings.examMode,
             totalEntries = entries.size,
+            userName = settings.userName,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

@@ -110,7 +110,7 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
             }
             val start: Route = when {
                 !settings.onboardingDone -> Route.Onboarding
-                !settings.accountStepDone -> Route.Account
+                !settings.loggedIn -> Route.Account
                 else -> Route.Home
             }
             val nav = rememberNavController()
@@ -121,12 +121,12 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
                     "breathing" -> Route.Interventions
                     else -> null
                 }
-                if (target != null && settings.onboardingDone && settings.accountStepDone) {
+                if (target != null && settings.onboardingDone && settings.loggedIn) {
                     nav.navigate(target) { launchSingleTop = true }
                     onDeepLinkHandled()
                 }
             }
-            val consentGiven = rememberUpdatedState(settings.onboardingDone && settings.accountStepDone)
+            val consentGiven = rememberUpdatedState(settings.onboardingDone && settings.loggedIn)
             LaunchedEffect(Unit) {
                 appVm.shakes.collect {
                     val current = nav.currentBackStackEntry?.destination
@@ -232,6 +232,8 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                             if (nav.previousBackStackEntry != null) nav.popBackStack()
                             else nav.navigate(Route.Home) { popUpTo(Route.Account) { inclusive = true } }
                         },
+                        onCrisis = { nav.navigate(Route.Crisis) },
+                        onReset = { nav.navigate(Route.Onboarding) { popUpTo(0) { inclusive = true } } },
                     )
                 }
                 composable<Route.Home> {
@@ -283,6 +285,9 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onAccount = { nav.navigate(Route.Account) },
                         onDataDeleted = {
                             nav.navigate(Route.Onboarding) { popUpTo(0) { inclusive = true } }
+                        },
+                        onSignedOut = {
+                            nav.navigate(Route.Account) { popUpTo(0) { inclusive = true } }
                         },
                     )
                 }
