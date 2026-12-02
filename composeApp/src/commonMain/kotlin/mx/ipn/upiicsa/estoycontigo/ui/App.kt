@@ -253,7 +253,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onOpenIntervention = { id ->
                             nav.navigate(Route.Breathing(id)) { popUpTo(Route.Mood) { inclusive = true } }
                         },
-                        onCrisis = { nav.navigate(Route.Crisis) { popUpTo(Route.Mood) { inclusive = true } } },
+                        onCrisis = { nav.navigate(Route.Crisis) { launchSingleTop = true } },
                         onDirectory = { nav.navigate(Route.Directory) { popUpTo(Route.Mood) { inclusive = true } } },
                     )
                 }
