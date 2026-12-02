@@ -194,7 +194,7 @@ class IosLocationProvider : LocationProvider {
 }
 
 private val examTips = listOf(
-    "Antes de estudiar el siguiente tema, respira 1 minuto con Michi.",
+    "Antes de estudiar el siguiente tema, respira 1 minuto con Leono.",
     "Tu valor no se mide en una calificación. Haz una pausa corta.",
     "¿Ya tomaste agua hoy? Tu cerebro también lo necesita.",
     "Afloja hombros y mandíbula. Una pausa de 2 minutos ayuda a concentrarte.",

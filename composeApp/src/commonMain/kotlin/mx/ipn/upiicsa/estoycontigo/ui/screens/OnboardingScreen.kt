@@ -37,28 +37,28 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.OnboardingViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-private data class Page(val title: String, val body: String, val mood: MichiMood)
+private data class Page(val title: String, val body: String, val mood: LeonoMood)
 
 private val pages = listOf(
     Page(
-        "Hola, soy Michi",
+        "Hola, soy Leono",
         "Te acompaño en los días buenos y en los pesados: exámenes, entregas, el trayecto largo, el dinero o lo que estés viviendo.",
-        MichiMood.HAPPY,
+        LeonoMood.HAPPY,
     ),
     Page(
         "Pausas de 1 a 3 minutos",
         "Respiraciones y ejercicios cortos que puedes hacer entre clases o en el metro, sin que nadie lo note. Sin presión, a tu ritmo.",
-        MichiMood.CALM,
+        LeonoMood.CALM,
     ),
     Page(
         "Tu diario, solo tuyo",
         "Registra cómo te sientes en segundos. Todo se guarda primero en tu teléfono y funciona sin internet. Si quieres, puedes respaldarlo en tu cuenta.",
-        MichiMood.CURIOUS,
+        LeonoMood.CURIOUS,
     ),
 )
 
@@ -78,7 +78,7 @@ fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingV
         Spacer(Modifier.height(12.dp))
         if (!isConsent) {
             val p = pages[page]
-            Michi(size = 180.dp, mood = p.mood)
+            Leono(size = 180.dp, mood = p.mood)
             Spacer(Modifier.height(24.dp))
             Text(p.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() })
@@ -98,7 +98,7 @@ fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingV
             Button(onClick = { page++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siguiente") }
             if (page > 0) TextButton(onClick = { page-- }) { Text("Atrás") }
         } else {
-            Michi(size = 120.dp, mood = MichiMood.CARING)
+            Leono(size = 120.dp, mood = LeonoMood.CARING)
             Spacer(Modifier.height(16.dp))
             Text("Antes de empezar", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(16.dp))

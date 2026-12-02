@@ -8,7 +8,7 @@ App de acompañamiento emocional para estudiantes de UPIICSA-IPN, para **Android
 
 | Área | Qué hace |
 |---|---|
-| Onboarding | Presenta a Michi (mascota gato), muestra el aviso de que la app no sustituye atención profesional y pide aceptar la privacidad. |
+| Onboarding | Presenta a Leono (mascota gato), muestra el aviso de que la app no sustituye atención profesional y pide aceptar la privacidad. |
 | SOS | Botón visible en todas las pantallas: 911, Línea de la Vida, SAPTEL, LOCATEL, Consejo Ciudadano, contacto de confianza y Orientación Juvenil UPIICSA. Funciona sin internet. |
 | Registro de ánimo | 6 emociones con colores neutros, intensidad 1–5, motivos estudiantiles (exámenes, entregas, transporte, dinero…), nota de hasta 500 caracteres y foto opcional. |
 | Agita para registrar | El acelerómetro detecta tres sacudidas y abre el registro. |

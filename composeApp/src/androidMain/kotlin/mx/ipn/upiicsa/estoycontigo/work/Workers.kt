@@ -46,7 +46,7 @@ class ExamModeWorker(
         val EXAM_TIPS = listOf(
             "Antes de seguir estudiando, prueba un suspiro fisiológico: 60 segundos.",
             "Tu valor no depende de una calificación. ¿Una respiración cuadrada de 2 minutos?",
-            "Entre clases: suelta hombros y mandíbula. Michi te guía en 90 segundos.",
+            "Entre clases: suelta hombros y mandíbula. Leono te guía en 90 segundos.",
             "¿Comiste y tomaste agua hoy? Cuidarte también es estudiar.",
             "Si el estrés se vuelve demasiado, Orientación Juvenil de UPIICSA puede escucharte.",
         )

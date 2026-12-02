@@ -58,12 +58,12 @@ import mx.ipn.upiicsa.estoycontigo.platform.rememberCameraLauncher
 import mx.ipn.upiicsa.estoycontigo.platform.rememberPermissionRequester
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.components.PermissionRationaleDialog
 import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
 import mx.ipn.upiicsa.estoycontigo.ui.components.SelectableChipRow
-import mx.ipn.upiicsa.estoycontigo.ui.components.toMichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.toLeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.MoodViewModel
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.SavedOutcome
@@ -97,7 +97,7 @@ fun MoodScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Michi(size = 72.dp, mood = s.emotion.toMichiMood())
+                Leono(size = 72.dp, mood = s.emotion.toLeonoMood())
                 Spacer(Modifier.width(8.dp))
                 Text("Elige la emoción que más se acerque. Todas son válidas.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -200,7 +200,7 @@ private fun SavedView(
         ) {
             when (saved.risk) {
                 RiskLevel.POSSIBLE_CRISIS -> {
-                    Michi(size = 120.dp, mood = MichiMood.CARING)
+                    Leono(size = 120.dp, mood = LeonoMood.CARING)
                     InfoCard(container = AppTheme.extra.crisis.copy(alpha = 0.12f)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Gracias por confiarlo. No estás sola ni solo.", style = MaterialTheme.typography.titleLarge)
@@ -215,11 +215,11 @@ private fun SavedView(
                         Text("Hablar con alguien ahora")
                     }
                     OutlinedButton(onClick = { onOpenIntervention("suspiro") }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Primero respirar 1 minuto con Michi")
+                        Text("Primero respirar 1 minuto con Leono")
                     }
                 }
                 RiskLevel.SUSTAINED_DISTRESS -> {
-                    Michi(size = 120.dp, mood = MichiMood.CARING)
+                    Leono(size = 120.dp, mood = LeonoMood.CARING)
                     Text("Han sido días difíciles", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     Text(
                         "Notamos varios registros pesados seguidos. Pedir apoyo es una muestra de fuerza: " +
@@ -232,7 +232,7 @@ private fun SavedView(
                     }
                 }
                 RiskLevel.NONE -> {
-                    Michi(size = 140.dp, mood = if (saved.emotion.isDifficult) MichiMood.CARING else MichiMood.HAPPY)
+                    Leono(size = 140.dp, mood = if (saved.emotion.isDifficult) LeonoMood.CARING else LeonoMood.HAPPY)
                     Text(if (saved.emotion.isDifficult) "Gracias por darte este momento" else "¡Qué bueno!",
                         style = MaterialTheme.typography.headlineSmall)
                     Text(

@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.DirectoryViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -51,7 +51,7 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Michi(size = 76.dp, mood = MichiMood.CARING)
+                Leono(size = 76.dp, mood = LeonoMood.CARING)
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text("Estoy contigo", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
@@ -111,7 +111,7 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
                     Text("• Aléjate de cualquier cosa con la que puedas lastimarte.\n" +
                         "• Busca un lugar con más gente o escribe a alguien de confianza.\n" +
                         "• Respira lento: exhala más largo de lo que inhalas.", style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(onClick = onBreathing) { Text("Respirar 1 minuto con Michi") }
+                    OutlinedButton(onClick = onBreathing) { Text("Respirar 1 minuto con Leono") }
                 }
             }
             Spacer(Modifier.height(24.dp))

@@ -26,8 +26,8 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.InterventionKind
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.InterventionCatalog
 import mx.ipn.upiicsa.estoycontigo.ui.components.IconBubble
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 
 @Composable
 fun InterventionsScreen(onMenu: () -> Unit, onSos: () -> Unit, onOpen: (String) -> Unit) {
@@ -39,7 +39,7 @@ fun InterventionsScreen(onMenu: () -> Unit, onSos: () -> Unit, onOpen: (String) 
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Michi(size = 80.dp, mood = MichiMood.CALM)
+                    Leono(size = 80.dp, mood = LeonoMood.CALM)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Ejercicios de 1 a 3 minutos para hacer entre clases, en la fila o en el transporte. " +

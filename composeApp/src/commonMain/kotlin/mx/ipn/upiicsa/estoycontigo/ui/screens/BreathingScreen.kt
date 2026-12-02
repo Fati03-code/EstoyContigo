@@ -34,8 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.domain.model.BreathPhaseType
 import mx.ipn.upiicsa.estoycontigo.domain.model.InterventionKind
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.BreathingViewModel
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.PlayerStatus
 import org.koin.compose.viewmodel.koinViewModel
@@ -73,7 +73,7 @@ fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: Breat
                     drawCircle(container.copy(alpha = 0.5f), radius = size.minDimension / 2 * scale)
                     drawCircle(container, radius = size.minDimension / 2 * scale * 0.8f)
                 }
-                Michi(size = 130.dp, mood = if (s.status == PlayerStatus.DONE) MichiMood.HAPPY else MichiMood.CALM, breathScale = 0.9f + scale * 0.12f)
+                Leono(size = 130.dp, mood = if (s.status == PlayerStatus.DONE) LeonoMood.HAPPY else LeonoMood.CALM, breathScale = 0.9f + scale * 0.12f)
             }
 
             Text(

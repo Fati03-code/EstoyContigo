@@ -46,8 +46,8 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.MoodEntry
 import mx.ipn.upiicsa.estoycontigo.platform.photoModel
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionFace
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
 import mx.ipn.upiicsa.estoycontigo.ui.components.SyncBadge
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
@@ -83,7 +83,7 @@ fun HistoryScreen(
             if (s.isLoaded && s.groups.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Michi(size = 140.dp, mood = MichiMood.CURIOUS)
+                        Leono(size = 140.dp, mood = LeonoMood.CURIOUS)
                         Spacer(Modifier.height(12.dp))
                         Text("Tu diario está vacío", style = MaterialTheme.typography.titleLarge)
                         Text("Tu primer registro toma menos de un minuto.", textAlign = TextAlign.Center,

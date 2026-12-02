@@ -35,7 +35,7 @@ object Notifications {
     fun showDailyReminder(context: Context) = show(
         context, ID_DAILY, CHANNEL_REMINDERS,
         title = "¿Cómo te sientes hoy?",
-        text = "Michi está aquí. Registrar tu ánimo toma menos de un minuto.",
+        text = "Leono está aquí. Registrar tu ánimo toma menos de un minuto.",
         destination = "mood",
     )
 

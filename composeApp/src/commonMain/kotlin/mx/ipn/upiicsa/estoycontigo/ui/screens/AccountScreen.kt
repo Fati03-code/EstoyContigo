@@ -42,8 +42,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.AuthViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -58,7 +58,7 @@ fun AccountScreen(canGoBack: Boolean, onBack: () -> Unit, onDone: () -> Unit, vm
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Michi(size = 110.dp, mood = MichiMood.CURIOUS)
+            Leono(size = 110.dp, mood = LeonoMood.CURIOUS)
             if (s.signedInEmail != null) {
                 Text("Sesión iniciada", style = MaterialTheme.typography.headlineSmall)
                 Text("Tus registros se respaldan de forma privada en la cuenta ${s.signedInEmail}.",

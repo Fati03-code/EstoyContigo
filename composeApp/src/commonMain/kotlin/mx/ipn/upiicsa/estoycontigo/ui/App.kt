@@ -62,8 +62,8 @@ import androidx.navigation.toRoute
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import mx.ipn.upiicsa.estoycontigo.domain.model.ThemeMode
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.navigation.Route
 import mx.ipn.upiicsa.estoycontigo.ui.screens.AboutScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.AccountScreen
@@ -101,7 +101,7 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
             if (settings == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Michi(size = 120.dp, mood = MichiMood.CALM)
+                        Leono(size = 120.dp, mood = LeonoMood.CALM)
                         Spacer(Modifier.height(16.dp))
                         CircularProgressIndicator()
                     }
@@ -169,7 +169,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
             ModalDrawerSheet {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Michi(size = 88.dp, mood = MichiMood.HAPPY)
+                        Leono(size = 88.dp, mood = LeonoMood.HAPPY)
                         Text("EstoyContigo", style = MaterialTheme.typography.titleLarge)
                         Text("Acompañamiento emocional · UPIICSA", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -19,8 +19,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
-import mx.ipn.upiicsa.estoycontigo.ui.components.MichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 
 /** Resumen del aviso de privacidad; el texto completo está en docs/PRIVACIDAD.md. */
 private val privacySections = listOf(
@@ -64,7 +64,7 @@ fun AboutScreen(onBack: () -> Unit, onCrisis: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Michi(size = 120.dp, mood = MichiMood.HAPPY)
+            Leono(size = 120.dp, mood = LeonoMood.HAPPY)
             Text("EstoyContigo 1.0", style = MaterialTheme.typography.headlineSmall)
             Text("Acompañamiento emocional para estudiantes de UPIICSA-IPN.", style = MaterialTheme.typography.bodyMedium)
             InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {

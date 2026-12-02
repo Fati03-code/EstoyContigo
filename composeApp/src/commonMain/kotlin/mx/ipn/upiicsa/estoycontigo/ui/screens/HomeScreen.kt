@@ -35,10 +35,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionDot
 import mx.ipn.upiicsa.estoycontigo.ui.components.IconBubble
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.Michi
+import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
 import mx.ipn.upiicsa.estoycontigo.ui.components.SyncBadge
-import mx.ipn.upiicsa.estoycontigo.ui.components.toMichiMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.toLeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.theme.colors
 import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
@@ -91,7 +91,7 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        Michi(size = 104.dp, mood = today?.emotion.toMichiMood())
+                        Leono(size = 104.dp, mood = today?.emotion.toLeonoMood())
                     }
                 }
             }
@@ -100,7 +100,7 @@ fun HomeScreen(
                 item {
                     InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
                         Column {
-                            Text("Michi notó que han sido días pesados", style = MaterialTheme.typography.titleMedium)
+                            Text("Leono notó que han sido días pesados", style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 "Varios de tus registros recientes han sido difíciles. No tienes que poder con todo tú sola o solo: " +
