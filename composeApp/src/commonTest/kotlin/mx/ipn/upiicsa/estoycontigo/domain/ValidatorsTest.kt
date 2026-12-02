@@ -12,7 +12,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class ValidatorsTest {
-    private fun draft(emotion: Emotion? = Emotion.CALMA, intensity: Int = 3, note: String = "") =
+    private fun draft(emotion: Emotion? = Emotion.BIEN, intensity: Int = 3, note: String = "") =
         MoodDraft(emotion, intensity, note, emptySet(), null)
 
     @Test fun moodWithoutEmotionIsInvalid() {

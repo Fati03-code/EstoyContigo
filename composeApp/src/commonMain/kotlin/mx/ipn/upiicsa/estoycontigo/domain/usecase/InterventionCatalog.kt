@@ -112,11 +112,9 @@ object InterventionCatalog {
     fun byId(id: String): Intervention? = all.firstOrNull { it.id == id }
 
     fun recommendedFor(emotion: Emotion?): Intervention = when (emotion) {
-        Emotion.ANSIEDAD -> fourSevenEight
-        Emotion.ENOJO -> sigh
-        Emotion.TRISTEZA -> selfCompassion
-        Emotion.CANSANCIO -> bodyReset
-        Emotion.ALEGRIA, Emotion.CALMA -> coherent
-        null -> box
+        Emotion.MUY_MAL -> sigh
+        Emotion.MAL -> fourSevenEight
+        Emotion.BIEN, Emotion.MUY_BIEN -> coherent
+        null -> coherent
     }
 }

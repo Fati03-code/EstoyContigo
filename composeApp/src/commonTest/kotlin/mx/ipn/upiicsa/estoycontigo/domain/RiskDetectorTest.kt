@@ -27,18 +27,18 @@ class RiskDetectorTest {
     }
 
     @Test fun sustainedDistressNeedsThreeIntenseDifficultOfLastFive() {
-        val two = listOf(entry(Emotion.ANSIEDAD, 5), entry(Emotion.TRISTEZA, 4), entry(Emotion.CALMA, 5))
+        val two = listOf(entry(Emotion.MAL, 5), entry(Emotion.MAL, 4), entry(Emotion.BIEN, 5))
         assertFalse(RiskDetector.hasSustainedDistress(two))
-        val three = two + entry(Emotion.ENOJO, 4)
+        val three = two + entry(Emotion.MUY_MAL, 4)
         assertTrue(RiskDetector.hasSustainedDistress(three))
-        val lowIntensity = List(5) { entry(Emotion.ANSIEDAD, 3) }
+        val lowIntensity = List(5) { entry(Emotion.MAL, 3) }
         assertFalse(RiskDetector.hasSustainedDistress(lowIntensity))
-        val oldOnes = List(5) { entry(Emotion.ALEGRIA, 2) } + List(3) { entry(Emotion.ANSIEDAD, 5) }
+        val oldOnes = List(5) { entry(Emotion.MUY_BIEN, 2) } + List(3) { entry(Emotion.MAL, 5) }
         assertFalse(RiskDetector.hasSustainedDistress(oldOnes))
     }
 
     @Test fun crisisHasPriorityOverSustainedDistress() {
-        val recent = List(5) { entry(Emotion.TRISTEZA, 5) }
+        val recent = List(5) { entry(Emotion.MAL, 5) }
         assertEquals(RiskLevel.POSSIBLE_CRISIS, RiskDetector.evaluate("quiero morir", recent))
         assertEquals(RiskLevel.SUSTAINED_DISTRESS, RiskDetector.evaluate("día pesado", recent))
         assertEquals(RiskLevel.NONE, RiskDetector.evaluate("día pesado", emptyList()))

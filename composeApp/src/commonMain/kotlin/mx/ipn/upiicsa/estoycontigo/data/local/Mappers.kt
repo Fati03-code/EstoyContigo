@@ -11,7 +11,7 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.SyncState
 
 fun MoodEntryEntity.toDomain(): MoodEntry = MoodEntry(
     id = id,
-    emotion = Emotion.fromKey(emotion) ?: Emotion.CALMA,
+    emotion = Emotion.fromKey(emotion) ?: Emotion.BIEN,
     intensity = intensity,
     note = note,
     tags = MoodTag.parse(tags),

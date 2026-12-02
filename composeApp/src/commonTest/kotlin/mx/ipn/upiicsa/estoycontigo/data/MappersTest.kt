@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class MappersTest {
     @Test fun newEntityIsPendingUntilSynced() {
-        val e = MoodEntryEntity(emotion = Emotion.ANSIEDAD.name, intensity = 4, note = "examen")
+        val e = MoodEntryEntity(emotion = Emotion.MAL.name, intensity = 4, note = "examen")
         assertEquals(SyncState.PENDING, e.toDomain().syncState)
         assertEquals(SyncState.SYNCED, e.copy(isSynced = true).toDomain().syncState)
         assertEquals(36, e.id.length)
@@ -20,12 +20,12 @@ class MappersTest {
 
     @Test fun tagsRoundTrip() {
         val tags = setOf(MoodTag.EXAMENES, MoodTag.TRANSPORTE)
-        val e = MoodEntryEntity(emotion = Emotion.CALMA.name, tags = MoodTag.toCsv(tags))
+        val e = MoodEntryEntity(emotion = Emotion.BIEN.name, tags = MoodTag.toCsv(tags))
         assertEquals(tags, e.toDomain().tags)
         assertTrue(MoodEntryEntity(emotion = "CALMA", tags = "").toDomain().tags.isEmpty())
     }
 
-    @Test fun unknownEmotionFallsBackToCalm() {
-        assertEquals(Emotion.CALMA, MoodEntryEntity(emotion = "DESCONOCIDA").toDomain().emotion)
+    @Test fun unknownEmotionFallsBackToBien() {
+        assertEquals(Emotion.BIEN, MoodEntryEntity(emotion = "DESCONOCIDA").toDomain().emotion)
     }
 }
