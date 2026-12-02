@@ -1,6 +1,7 @@
 package mx.ipn.upiicsa.estoycontigo.platform
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import mx.ipn.upiicsa.estoycontigo.domain.model.GeoPoint
 
 /** Guarda fotos comprimidas en el almacenamiento privado de la app. */
@@ -17,7 +18,12 @@ interface MotionSensor {
     fun shakes(): Flow<Unit>
     /** Magnitud de movimiento (m/s² sin gravedad), suavizada. */
     fun movement(): Flow<Float>
+    /** Movimiento y orientación: permite saber si el teléfono está quieto sobre una superficie plana. */
+    fun readings(): Flow<MotionReading> = movement().map { MotionReading(it, flat = false) }
 }
+
+/** [movement] en m/s² sin gravedad; [flat] es verdadero si la pantalla mira hacia arriba o abajo. */
+data class MotionReading(val movement: Float, val flat: Boolean)
 
 interface LocationProvider {
     suspend fun currentLocation(): GeoPoint?
@@ -34,6 +40,8 @@ interface ReminderScheduler {
     /** Revisa en un minuto si falta el registro de hoy y, si falta, avisa. */
     fun checkMissingSoon()
     fun setExamMode(enabled: Boolean)
+    /** Pide al sistema permiso para avisos a la hora exacta, si hace falta. */
+    fun requestExactTiming() = Unit
 }
 
 interface SyncScheduler {

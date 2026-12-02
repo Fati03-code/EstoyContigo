@@ -37,13 +37,14 @@ import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.BreathingViewModel
+import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.MotionStatus
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.PlayerStatus
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: BreathingViewModel = koinViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
-    val moving by vm.isMoving.collectAsStateWithLifecycle()
+    val motion by vm.motionStatus.collectAsStateWithLifecycle()
     val frame = s.frame
     val running = s.status == PlayerStatus.RUNNING
 
@@ -95,10 +96,21 @@ fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: Breat
             Text("${s.secondsLeft / 60}:${(s.secondsLeft % 60).toString().padStart(2, '0')} restantes",
                 style = MaterialTheme.typography.labelLarge)
 
-            if (moving && running) {
-                InfoCard(container = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("Parece que vas en movimiento. Mantén los ojos abiertos y sujétate bien; puedes respirar igual.",
-                        style = MaterialTheme.typography.bodyMedium)
+            if (running && vm.sensorAvailable && motion != MotionStatus.UNKNOWN) {
+                val (title, detail) = when (motion) {
+                    MotionStatus.MOVING -> "Movimiento detectado" to
+                        "Parece que vas en movimiento. Mantén los ojos abiertos y sujétate bien; puedes respirar igual."
+                    MotionStatus.FLAT -> "Celular quieto en superficie plana" to
+                        "Ya no se detecta movimiento. Si te sientes en un lugar seguro, puedes cerrar los ojos y seguir la vibración."
+                    else -> "Celular quieto" to "No se detecta movimiento. Continúa a tu ritmo."
+                }
+                InfoCard(
+                    container = if (motion == MotionStatus.MOVING) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Text(detail, style = MaterialTheme.typography.bodyMedium)
                 }
             }
 

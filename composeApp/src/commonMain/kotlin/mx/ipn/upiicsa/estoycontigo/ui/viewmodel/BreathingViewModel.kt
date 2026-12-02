@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -80,6 +82,8 @@ fun frameAt(intervention: Intervention, elapsedMs: Long): PlayerFrame = when (va
     }
 }
 
+enum class MotionStatus { UNKNOWN, MOVING, STILL, FLAT }
+
 class BreathingViewModel(
     private val handle: SavedStateHandle,
     motion: MotionSensor,
@@ -101,10 +105,22 @@ class BreathingViewModel(
     private val hapticsEnabled = prefs.settings.map { it.hapticsEnabled }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    /** Detecta si la persona va en movimiento (p. ej. caminando o en el metro) para sugerir la versión con ojos abiertos. */
-    val isMoving: StateFlow<Boolean> = _state.map { it.status == PlayerStatus.RUNNING }
-        .flatMapLatest { running -> if (running) motion.movement().map { it > MOVING_THRESHOLD } else emptyFlow() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2_000), false)
+    val sensorAvailable: Boolean = motion.isAvailable
+
+    /** Estado del acelerómetro durante el ejercicio: en movimiento, quieto en la mano o quieto en superficie plana. */
+    val motionStatus: StateFlow<MotionStatus> = _state.map { it.status == PlayerStatus.RUNNING }
+        .distinctUntilChanged()
+        .flatMapLatest { running ->
+            if (running) motion.readings().map { r ->
+                when {
+                    r.movement > MOVING_THRESHOLD -> MotionStatus.MOVING
+                    r.flat && r.movement < STILL_THRESHOLD -> MotionStatus.FLAT
+                    else -> MotionStatus.STILL
+                }
+            }.distinctUntilChanged()
+            else flowOf(MotionStatus.UNKNOWN)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2_000), MotionStatus.UNKNOWN)
 
     private var ticker: Job? = null
 
@@ -154,6 +170,7 @@ class BreathingViewModel(
     private companion object {
         const val TICK_MS = 100L
         const val MOVING_THRESHOLD = 1.2f
+        const val STILL_THRESHOLD = 0.25f
         const val K_ELAPSED = "elapsed"
         const val K_STATUS = "status"
     }

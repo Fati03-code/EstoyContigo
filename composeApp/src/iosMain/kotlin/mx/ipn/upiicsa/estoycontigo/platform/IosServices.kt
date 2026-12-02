@@ -162,6 +162,31 @@ class IosMotionSensor : MotionSensor {
             awaitClose { m.stopAccelerometerUpdates() }
         }
     }
+
+    override fun readings(): Flow<MotionReading> {
+        if (!isAvailable) return emptyFlow()
+        return callbackFlow {
+            var smoothed = 0f
+            var gravity: DoubleArray? = null
+            val m = CMMotionManager().apply { accelerometerUpdateInterval = 1.0 / 15 }
+            m.startAccelerometerUpdatesToQueue(NSOperationQueue.mainQueue) { data, _ ->
+                data?.acceleration?.useContents {
+                    val v = doubleArrayOf(x, y, z)
+                    val g = gravity ?: v.copyOf().also { gravity = it }
+                    var sum = 0.0
+                    for (i in 0..2) {
+                        g[i] = 0.9 * g[i] + 0.1 * v[i]
+                        val d = (v[i] - g[i]) * ShakeDetector.EARTH_GRAVITY
+                        sum += d * d
+                    }
+                    smoothed = 0.85f * smoothed + 0.15f * sqrt(sum).toFloat()
+                    val flat = kotlin.math.abs(g[2]) > 0.92 && sqrt(g[0] * g[0] + g[1] * g[1]) < 0.15
+                    trySend(MotionReading(smoothed, flat))
+                }
+            }
+            awaitClose { m.stopAccelerometerUpdates() }
+        }
+    }
 }
 
 /** Ubicación puntual (no se guarda): una sola lectura con precisión de ~100 m. */
