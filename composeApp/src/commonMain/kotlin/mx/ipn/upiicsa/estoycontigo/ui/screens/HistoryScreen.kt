@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
+import mx.ipn.upiicsa.estoycontigo.ui.components.MoodChart
+import mx.ipn.upiicsa.estoycontigo.ui.components.SelectableChipRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -79,6 +82,9 @@ fun HistoryScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item { SyncCard(s, onSync = vm::syncNow, onAccount = onAccount) }
+            if (s.isLoaded && s.groups.isNotEmpty()) {
+                item { PatternCard(s) }
+            }
             if (s.isLoaded && s.groups.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -108,6 +114,40 @@ fun HistoryScreen(
             confirmButton = { TextButton(onClick = { vm.delete(id); toDelete = null }) { Text("Eliminar") } },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancelar") } },
         )
+    }
+}
+
+@Composable
+private fun PatternCard(s: HistoryUiState) {
+    var showToday by rememberSaveable { mutableStateOf(s.todayPoints.isNotEmpty()) }
+    InfoCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Tus patrones de ánimo", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SelectableChipRow("Hoy", showToday, { showToday = true })
+                SelectableChipRow("Últimos 14 días", !showToday, { showToday = false })
+            }
+            if (showToday) {
+                if (s.todayPoints.isEmpty()) {
+                    Text("Aún no tienes registros hoy.", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    MoodChart(
+                        s.todayPoints,
+                        xLabels = listOf(0f to "0 h", 0.25f to "6 h", 0.5f to "12 h", 0.75f to "18 h", 1f to "24 h"),
+                        description = "Gráfica de tus registros de hoy: " +
+                            s.todayPoints.joinToString { it.emotion.label.lowercase() },
+                    )
+                }
+            } else {
+                MoodChart(
+                    s.trendPoints,
+                    xLabels = s.trendLabels,
+                    description = "Gráfica de tu ánimo promedio de los últimos 14 días",
+                )
+            }
+            s.pattern?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
 
@@ -171,7 +211,7 @@ private fun MonthSummary(s: HistoryUiState) {
 }
 
 @Composable
-private fun EntryCard(entry: MoodEntry, onDelete: () -> Unit) {
+internal fun EntryCard(entry: MoodEntry, onDelete: (() -> Unit)? = null) {
     val c = entry.emotion.colors(AppTheme.extra.isDark)
     InfoCard {
         Column {
@@ -180,17 +220,17 @@ private fun EntryCard(entry: MoodEntry, onDelete: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(entry.emotion.label, style = MaterialTheme.typography.titleMedium)
-                    Text(Dates.time(entry.createdAt),
+                    Text("${Dates.time(entry.createdAt)} · Intensidad ${Intensity.label(entry.intensity).lowercase()}",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 SyncBadge(entry.syncState, compact = false)
-                IconButton(onClick = onDelete) { Icon(Icons.Outlined.DeleteOutline, "Eliminar registro de ${entry.emotion.label}") }
+                if (onDelete != null) IconButton(onClick = onDelete) { Icon(Icons.Outlined.DeleteOutline, "Eliminar registro de ${entry.emotion.label}") }
             }
             if (entry.tags.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     entry.tags.take(3).forEach { t ->
-                        Text(t.label, style = MaterialTheme.typography.labelMedium, color = c.onContainer,
+                        Text(t.labelFor(entry.emotion), style = MaterialTheme.typography.labelMedium, color = c.onContainer,
                             modifier = Modifier.clip(CircleShape).background(c.container).padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                     if (entry.tags.size > 3) Text("+${entry.tags.size - 3}", style = MaterialTheme.typography.labelMedium)

@@ -8,6 +8,7 @@ sealed interface Route {
     @Serializable data object Home : Route
     @Serializable data object Mood : Route
     @Serializable data object History : Route
+    @Serializable data object Calendar : Route
     @Serializable data object Interventions : Route
     @Serializable data class Breathing(val id: String) : Route
     @Serializable data object Directory : Route

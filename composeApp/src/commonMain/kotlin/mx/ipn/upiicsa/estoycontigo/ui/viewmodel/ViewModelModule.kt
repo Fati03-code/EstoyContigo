@@ -10,6 +10,7 @@ val viewModelModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::MoodViewModel)
     viewModelOf(::HistoryViewModel)
+    viewModelOf(::CalendarViewModel)
     viewModelOf(::BreathingViewModel)
     viewModelOf(::DirectoryViewModel)
     viewModelOf(::SettingsViewModel)

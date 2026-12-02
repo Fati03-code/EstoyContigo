@@ -1,5 +1,7 @@
 package mx.ipn.upiicsa.estoycontigo.ui
 
+import androidx.compose.material.icons.outlined.CalendarMonth
+import mx.ipn.upiicsa.estoycontigo.ui.screens.CalendarScreen
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -90,8 +92,8 @@ private data class TopLevel(val route: Route, val label: String, val icon: Image
 
 private val topLevel = listOf(
     TopLevel(Route.Home, "Inicio", Icons.Outlined.Home),
-    TopLevel(Route.Interventions, "Pausas", Icons.Outlined.SelfImprovement),
-    TopLevel(Route.History, "Diario", Icons.AutoMirrored.Outlined.MenuBook),
+    TopLevel(Route.Calendar, "Calendario", Icons.Outlined.CalendarMonth),
+    TopLevel(Route.History, "Mi diario", Icons.AutoMirrored.Outlined.MenuBook),
     TopLevel(Route.Directory, "Apoyo", Icons.Outlined.LocationOn),
 )
 
@@ -185,7 +187,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Leono(size = 88.dp, mood = LeonoMood.MUY_BIEN)
-                        Text("EstoyContigo", style = MaterialTheme.typography.titleLarge)
+                        Text("Estoy Contigo", style = MaterialTheme.typography.titleLarge)
                         Text("Acompañamiento emocional · UPIICSA", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -193,6 +195,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                     DrawerItem("Inicio", Icons.Outlined.Home) { scope.launch { drawerState.close() }; goTop(Route.Home) }
                     DrawerItem("Registrar mi ánimo", Icons.Outlined.Favorite) { go(Route.Mood) }
                     DrawerItem("Micro-pausas", Icons.Outlined.SelfImprovement) { scope.launch { drawerState.close() }; goTop(Route.Interventions) }
+                    DrawerItem("Calendario", Icons.Outlined.CalendarMonth) { scope.launch { drawerState.close() }; goTop(Route.Calendar) }
                     DrawerItem("Mi diario", Icons.AutoMirrored.Outlined.MenuBook) { scope.launch { drawerState.close() }; goTop(Route.History) }
                     DrawerItem("Directorio de apoyo", Icons.Outlined.LocationOn) { scope.launch { drawerState.close() }; goTop(Route.Directory) }
                     DrawerItem("Ayuda inmediata (SOS)", Icons.Outlined.SupportAgent) { go(Route.Crisis) }
@@ -261,7 +264,6 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onMenu = openDrawer,
                         onSos = { nav.navigate(Route.Crisis) },
                         onRegister = { nav.navigate(Route.Mood) },
-                        onInterventions = { goTop(Route.Interventions) },
                         onHistory = { goTop(Route.History) },
                         onDirectory = { goTop(Route.Directory) },
                     )
@@ -279,6 +281,9 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                 composable<Route.History> {
                     HistoryScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) },
                         onRegister = { nav.navigate(Route.Mood) }, onAccount = { nav.navigate(Route.Account) })
+                }
+                composable<Route.Calendar> {
+                    CalendarScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) })
                 }
                 composable<Route.Interventions> {
                     InterventionsScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) },
