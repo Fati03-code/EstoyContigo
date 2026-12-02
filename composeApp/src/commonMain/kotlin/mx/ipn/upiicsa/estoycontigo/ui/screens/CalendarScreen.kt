@@ -2,7 +2,6 @@ package mx.ipn.upiicsa.estoycontigo.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -32,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +39,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionDot
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
-import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.theme.colors
 import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
@@ -90,8 +86,7 @@ fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: CalendarViewModel 
                                 (0 until 7).forEach { i ->
                                     Box(Modifier.weight(1f).aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
                                         week.getOrNull(i)?.let { day ->
-                                            DayCircle(day, isToday = day.date == today, selected = s.selected?.date == day.date,
-                                                onClick = { vm.select(day.date) })
+                                            DayCircle(day, isToday = day.date == today)
                                         }
                                     }
                                 }
@@ -101,27 +96,16 @@ fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: CalendarViewModel 
                 }
             }
             item { Legend() }
-            s.selected?.let { day ->
-                item { SectionTitle(Dates.dayLabel(day.date)) }
-                if (day.entries.isEmpty()) {
-                    item {
-                        Text("Sin registros este día.", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                items(day.entries, key = { it.id }) { EntryCard(it) }
-            }
         }
     }
 }
 
 @Composable
-private fun DayCircle(day: CalendarDay, isToday: Boolean, selected: Boolean, onClick: () -> Unit) {
+private fun DayCircle(day: CalendarDay, isToday: Boolean) {
     val dark = AppTheme.extra.isDark
     val c = day.main?.colors(dark)
     val outline = when {
-        selected -> MaterialTheme.colorScheme.primary
-        isToday -> MaterialTheme.colorScheme.outline
+        isToday -> MaterialTheme.colorScheme.primary
         else -> if (c == null) MaterialTheme.colorScheme.outlineVariant else Color.Transparent
     }
     Box(
@@ -129,8 +113,7 @@ private fun DayCircle(day: CalendarDay, isToday: Boolean, selected: Boolean, onC
             .fillMaxSize()
             .clip(CircleShape)
             .background(c?.base ?: Color.Transparent)
-            .border(if (selected) 3.dp else 1.dp, outline, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .border(if (isToday) 2.dp else 1.dp, outline, CircleShape)
             .semantics(mergeDescendants = true) {
                 contentDescription = "${day.date.day}: " + (day.main?.label ?: "sin registro") +
                     if (day.entries.size > 1) ", ${day.entries.size} registros" else ""
