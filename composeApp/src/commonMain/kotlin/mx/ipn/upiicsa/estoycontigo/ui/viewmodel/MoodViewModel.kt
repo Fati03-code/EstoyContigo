@@ -62,8 +62,8 @@ class MoodViewModel(
 
     fun selectEmotion(e: Emotion) {
         handle[K_EMOTION] = e.name
-        // Los motivos dependen del estado: se conservan solo los que también aplican al nuevo.
-        val tags = _state.value.tags.intersect(MoodTag.forEmotion(e).toSet())
+        // Un mismo motivo cambia de sentido según el estado, así que se eligen de nuevo.
+        val tags = if (e == _state.value.emotion) _state.value.tags else emptySet()
         handle[K_TAGS] = MoodTag.toCsv(tags)
         _state.update { it.copy(emotion = e, tags = tags, errors = it.errors - MoodValidator.FIELD_EMOTION) }
     }
