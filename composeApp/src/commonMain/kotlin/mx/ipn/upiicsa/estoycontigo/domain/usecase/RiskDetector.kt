@@ -24,9 +24,9 @@ object RiskDetector {
         return crisisPhrases.any { normalized.contains(normalize(it)) }
     }
 
-    /** Tres o más registros difíciles e intensos (>=4) entre los últimos cinco. */
+    /** Tres o más registros difíciles con intensidad moderada o mayor (>=3) entre los últimos cinco. */
     fun hasSustainedDistress(recentNewestFirst: List<MoodEntry>): Boolean =
-        recentNewestFirst.take(5).count { it.emotion == Emotion.MUY_MAL || (it.emotion.isDifficult && it.intensity >= 4) } >= 3
+        recentNewestFirst.take(5).count { it.emotion == Emotion.MUY_MAL || (it.emotion.isDifficult && it.intensity >= 3) } >= 3
 
     fun evaluate(note: String, recentNewestFirst: List<MoodEntry>): RiskLevel = when {
         noteSuggestsCrisis(note) -> RiskLevel.POSSIBLE_CRISIS
