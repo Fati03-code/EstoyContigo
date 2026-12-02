@@ -30,11 +30,11 @@ class FirebaseAuthApi(private val client: HttpClient, private val config: Fireba
         postJson(config.authUrl("signInWithPassword"), EmailPasswordRequest(email, password)).body()
 
     suspend fun sendPasswordReset(email: String) {
-        postJson(config.authUrl("sendOobCode"), PasswordResetRequest(email))
+        postJson(config.authUrl("sendOobCode"), PasswordResetRequest(email, requestType = "PASSWORD_RESET"))
     }
 
     suspend fun sendEmailVerification(idToken: String) {
-        postJson(config.authUrl("sendOobCode"), VerifyEmailRequest(idToken))
+        postJson(config.authUrl("sendOobCode"), VerifyEmailRequest(idToken, requestType = "VERIFY_EMAIL"))
     }
 
     suspend fun updateDisplayName(idToken: String, displayName: String) {
