@@ -19,37 +19,37 @@ import androidx.compose.ui.unit.sp
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
 import mx.ipn.upiicsa.estoycontigo.domain.model.ThemeMode
 
-/** Paleta viva y cálida; los tonos de texto mantienen contraste AA sobre sus fondos. */
+/** Paleta suave y cálida; los tonos de texto mantienen contraste AA sobre sus fondos. */
 object Palette {
-    val Sage = Color(0xFF00796B)
-    val SageLight = Color(0xFFB2F0E6)
-    val Cream = Color(0xFFFFF8EF)
-    val Sand = Color(0xFFFFEBD6)
+    val Sage = Color(0xFF2F7A70)
+    val SageLight = Color(0xFFCFE8E3)
+    val Cream = Color(0xFFFBF8F3)
+    val Sand = Color(0xFFF2EBE1)
     val Ink = Color(0xFF2F3E36)
-    val Clay = Color(0xFFD84A2E)
-    val Pending = Color(0xFFD9893B)
-    val Synced = Color(0xFF4F9A6B)
+    val Clay = Color(0xFFA85A42)
+    val Pending = Color(0xFFC98A4B)
+    val Synced = Color(0xFF5A9673)
     val CrisisRed = Color(0xFFB44B3F)
 
     val NightBg = Color(0xFF171D1B)
     val NightSurface = Color(0xFF222A27)
-    val NightSage = Color(0xFF4FD8C4)
+    val NightSage = Color(0xFF8DCFC4)
 }
 
 @Immutable
 data class EmotionColors(val base: Color, val container: Color, val onContainer: Color)
 
 fun Emotion.colors(dark: Boolean): EmotionColors = when (this) {
-    Emotion.MUY_BIEN -> if (dark) EmotionColors(Color(0xFFFFCA28), Color(0xFF4D3B00), Color(0xFFFFECB3))
-    else EmotionColors(Color(0xFFFFB300), Color(0xFFFFF0C2), Color(0xFF5C3D00))
-    Emotion.BIEN -> if (dark) EmotionColors(Color(0xFF5BE08F), Color(0xFF0F4228), Color(0xFFC8F7DA))
-    else EmotionColors(Color(0xFF22B460), Color(0xFFD3F8E2), Color(0xFF0B4D2A))
-    Emotion.NEUTRAL -> if (dark) EmotionColors(Color(0xFF4DD9EC), Color(0xFF00363F), Color(0xFFC9F4FB))
-    else EmotionColors(Color(0xFF00B8D4), Color(0xFFD4F7FD), Color(0xFF004B57))
-    Emotion.MAL -> if (dark) EmotionColors(Color(0xFF7DB2FF), Color(0xFF113161), Color(0xFFD6E6FF))
-    else EmotionColors(Color(0xFF2F7BF5), Color(0xFFDCE9FF), Color(0xFF0B3270))
-    Emotion.MUY_MAL -> if (dark) EmotionColors(Color(0xFFC79BFF), Color(0xFF3B1763), Color(0xFFEEDDFF))
-    else EmotionColors(Color(0xFF8E44D6), Color(0xFFF1E1FF), Color(0xFF3E1066))
+    Emotion.MUY_BIEN -> if (dark) EmotionColors(Color(0xFFE6C672), Color(0xFF473B1C), Color(0xFFF5E8C6))
+    else EmotionColors(Color(0xFFF0CB6E), Color(0xFFFBF1D6), Color(0xFF574313))
+    Emotion.BIEN -> if (dark) EmotionColors(Color(0xFF93CDA8), Color(0xFF23402E), Color(0xFFD6EEDD))
+    else EmotionColors(Color(0xFF8CC7A2), Color(0xFFE1F2E7), Color(0xFF214A31))
+    Emotion.NEUTRAL -> if (dark) EmotionColors(Color(0xFF98CFD6), Color(0xFF213E42), Color(0xFFD7EDF0))
+    else EmotionColors(Color(0xFF94CCD4), Color(0xFFE1F1F3), Color(0xFF214A50))
+    Emotion.MAL -> if (dark) EmotionColors(Color(0xFFA3BCE2), Color(0xFF253650), Color(0xFFDDE6F4))
+    else EmotionColors(Color(0xFF9DB7E0), Color(0xFFE5ECF7), Color(0xFF243D62))
+    Emotion.MUY_MAL -> if (dark) EmotionColors(Color(0xFFC2ADDE), Color(0xFF382D4C), Color(0xFFEAE2F4))
+    else EmotionColors(Color(0xFFBBA5DA), Color(0xFFEEE8F6), Color(0xFF3E2D5A))
 }
 
 @Immutable
@@ -63,14 +63,14 @@ private val LightColors = lightColorScheme(
     primary = Palette.Sage,
     onPrimary = Color.White,
     primaryContainer = Palette.SageLight,
-    onPrimaryContainer = Color(0xFF00382F),
-    secondary = Color(0xFF6A3FD9),
+    onPrimaryContainer = Color(0xFF103A34),
+    secondary = Color(0xFF6B5E9E),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE9DDFF),
-    onSecondaryContainer = Color(0xFF2A0F6B),
+    secondaryContainer = Color(0xFFE9E4F4),
+    onSecondaryContainer = Color(0xFF2C234D),
     tertiary = Palette.Clay,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDBD0),
+    tertiaryContainer = Color(0xFFF6E0D8),
     onTertiaryContainer = Color(0xFF4E2418),
     background = Palette.Cream,
     onBackground = Palette.Ink,
@@ -91,9 +91,9 @@ private val LightColors = lightColorScheme(
 private val DarkColors = darkColorScheme(
     primary = Palette.NightSage,
     onPrimary = Color(0xFF0F2A1D),
-    primaryContainer = Color(0xFF005047),
-    onPrimaryContainer = Color(0xFFB2F0E6),
-    secondary = Color(0xFFCDB8FF),
+    primaryContainer = Color(0xFF2A524C),
+    onPrimaryContainer = Color(0xFFCFE8E3),
+    secondary = Color(0xFFCBC1E8),
     onSecondary = Color(0xFF2F2640),
     secondaryContainer = Color(0xFF453B55),
     onSecondaryContainer = Color(0xFFEAE3F1),
