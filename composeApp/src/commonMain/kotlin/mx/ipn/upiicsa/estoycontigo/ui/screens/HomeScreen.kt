@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionDot
 import mx.ipn.upiicsa.estoycontigo.ui.components.IconBubble
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
+import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.DirectoryViewModel
+import mx.ipn.upiicsa.estoycontigo.ui.components.SchoolSupportCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
 import mx.ipn.upiicsa.estoycontigo.ui.components.SyncBadge
@@ -56,8 +58,11 @@ fun HomeScreen(
     onHistory: () -> Unit,
     onDirectory: () -> Unit,
     vm: HomeViewModel = koinViewModel(),
+    directoryVm: DirectoryViewModel = koinViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val directory by directoryVm.state.collectAsStateWithLifecycle()
+    val orientacion = directory.services.firstOrNull { it.id == "orientacion_upiicsa" }
     val dark = AppTheme.extra.isDark
     AppScreen(title = "EstoyContigo", onMenu = onMenu, onSos = onSos) { padding ->
         LazyColumn(
@@ -181,6 +186,13 @@ fun HomeScreen(
                             )
                         }
                     }
+                }
+            }
+
+            orientacion?.let { svc ->
+                item {
+                    SectionTitle("Apoyo psicológico en UPIICSA")
+                    SchoolSupportCard(svc, directoryVm.actions)
                 }
             }
 

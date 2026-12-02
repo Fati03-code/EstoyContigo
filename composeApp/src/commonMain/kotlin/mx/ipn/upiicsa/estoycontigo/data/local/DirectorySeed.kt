@@ -8,7 +8,7 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
  * Datos verificados en fuentes oficiales en noviembre de 2026. Revisar cada semestre y subir SEED_VERSION.
  */
 object DirectorySeed {
-    const val SEED_VERSION = 1
+    const val SEED_VERSION = 2
     const val VERIFIED_LABEL = "Información verificada en noviembre de 2026"
 
     const val LINEA_DE_LA_VIDA = "8009112000"
@@ -41,7 +41,7 @@ object DirectorySeed {
         SupportServiceEntity(
             id = "orientacion_upiicsa",
             name = "Orientación Juvenil UPIICSA",
-            description = "Atención psicológica de primer contacto y canalización, consejería educativa y talleres sobre estrés, ansiedad, autoestima y emociones.",
+            description = "Apoyo psicológico de la escuela: atención de primer contacto y canalización, consejería educativa y talleres sobre estrés, ansiedad, autoestima y emociones.",
             category = ServiceCategory.UPIICSA.name,
             phone = "5556242000", phoneExtension = "70129", whatsapp = null,
             email = "orientacionupiicsa@ipn.mx",
@@ -62,6 +62,31 @@ object DirectorySeed {
             schedule = "Horario escolar",
             is24h = false, latitude = 19.39393, longitude = -99.09038, website = null,
             sortOrder = 3,
+        ),
+        SupportServiceEntity(
+            id = "orientacion_juvenil_ipn",
+            name = "Departamento de Orientación Juvenil IPN (DAES)",
+            description = "Coordina la orientación juvenil del Politécnico. Puede canalizarte si en tu unidad no hay atención disponible.",
+            category = ServiceCategory.UPIICSA.name,
+            phone = "5557296000", phoneExtension = "51840", whatsapp = null,
+            email = "orientacionjuvenil@ipn.mx",
+            address = null,
+            schedule = "Lunes a viernes, horario de oficina",
+            is24h = false, latitude = null, longitude = null, website = null,
+            sortOrder = 4,
+        ),
+        SupportServiceEntity(
+            id = "cappsi_cics",
+            name = "CAPPSI · CICS Santo Tomás (IPN)",
+            description = "Atención psicológica preventiva e intervenciones breves, brindadas por estudiantes de Psicología con supervisión. Se solicita en línea.",
+            category = ServiceCategory.UPIICSA.name,
+            phone = "5557296000", phoneExtension = null, whatsapp = null,
+            email = null,
+            address = "CICS Unidad Santo Tomás, Miguel Hidalgo, CDMX",
+            schedule = "Solicitud en línea; horario según disponibilidad",
+            is24h = false, latitude = null, longitude = null,
+            website = "https://www.virtual.cics-sto.ipn.mx/sicappsi/",
+            sortOrder = 5,
         ),
         SupportServiceEntity(
             id = "saptel",

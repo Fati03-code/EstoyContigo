@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Email
+import mx.ipn.upiicsa.estoycontigo.ui.components.formatPhone
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.AssistChip
@@ -133,6 +135,10 @@ fun ServiceCard(service: SupportService, actions: ExternalActions) {
                 (if (service.is24h) "24 horas · " else "") + service.schedule,
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            service.phone?.let { p ->
+                Text("Tel. ${formatPhone(p)}" + (service.phoneExtension?.let { " ext. $it" } ?: "") + (service.email?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall)
+            }
             service.address?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 service.phone?.let { phone ->
@@ -150,6 +156,10 @@ fun ServiceCard(service: SupportService, actions: ExternalActions) {
                 service.email?.let { mail ->
                     AssistChip(onClick = { actions.sendEmail(mail) }, label = { Text("Correo") },
                         leadingIcon = { Icon(Icons.Outlined.Email, null) })
+                }
+                service.website?.let { url ->
+                    AssistChip(onClick = { actions.openUrl(url) }, label = { Text("Página web") },
+                        leadingIcon = { Icon(Icons.Outlined.Public, null) })
                 }
             }
         }

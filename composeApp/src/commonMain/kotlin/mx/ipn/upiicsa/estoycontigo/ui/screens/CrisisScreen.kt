@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
+import mx.ipn.upiicsa.estoycontigo.ui.components.SchoolSupportCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
@@ -43,7 +44,8 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
     val s by vm.state.collectAsStateWithLifecycle()
     val actions = vm.actions
     val crisis = s.services.filter { it.category == ServiceCategory.CRISIS }
-    val upiicsa = s.services.firstOrNull { it.category == ServiceCategory.UPIICSA }
+    val upiicsa = s.services.firstOrNull { it.id == "orientacion_upiicsa" }
+        ?: s.services.firstOrNull { it.category == ServiceCategory.UPIICSA }
 
     AppScreen(title = "Ayuda inmediata", onBack = onBack) { padding ->
         Column(
@@ -93,15 +95,9 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
             }
 
             upiicsa?.let { svc ->
-                InfoCard(container = MaterialTheme.colorScheme.primaryContainer) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("En la escuela: ${svc.name}", style = MaterialTheme.typography.titleSmall)
-                        Text(svc.schedule, style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            svc.phone?.let { p -> Button(onClick = { actions.dial(p) }) { Text("Llamar") } }
-                            OutlinedButton(onClick = onDirectory) { Text("Más opciones") }
-                        }
-                    }
+                SchoolSupportCard(svc, actions, title = "En la escuela: ${svc.name}")
+                OutlinedButton(onClick = onDirectory, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Ver más contactos de apoyo psicológico")
                 }
             }
 
