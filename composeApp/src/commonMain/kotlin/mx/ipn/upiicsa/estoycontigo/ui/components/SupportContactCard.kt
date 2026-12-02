@@ -63,5 +63,8 @@ fun SchoolSupportCard(service: SupportService, actions: ExternalActions, title: 
 
 /** "5556242000" -> "55 5624 2000"; otros formatos se muestran tal cual. */
 fun formatPhone(digits: String): String =
-    if (digits.length == 10 && digits.all { it.isDigit() }) "${digits.take(2)} ${digits.substring(2, 6)} ${digits.substring(6)}"
+    if (digits.length == 10 && digits.all { it.isDigit() }) {
+        if (digits.startsWith("800")) "${digits.take(3)} ${digits.substring(3, 6)} ${digits.substring(6)}"
+        else "${digits.take(2)} ${digits.substring(2, 6)} ${digits.substring(6)}"
+    }
     else digits

@@ -47,7 +47,6 @@ import mx.ipn.upiicsa.estoycontigo.platform.PermissionStatus
 import mx.ipn.upiicsa.estoycontigo.platform.rememberPermissionRequester
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.PermissionRationaleDialog
-import mx.ipn.upiicsa.estoycontigo.ui.components.SelectableChipRow
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.DirectoryViewModel
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.LocationState
@@ -66,14 +65,8 @@ fun DirectoryScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: DirectoryViewMode
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("Disponible sin internet. Llamar abre tu marcador; tú decides si marcar.",
+                Text("Disponible sin internet.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            item {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SelectableChipRow("Todos", s.filter == null, { vm.setFilter(null) })
-                    ServiceCategory.entries.forEach { c -> SelectableChipRow(c.label, s.filter == c, { vm.setFilter(c) }) }
-                }
             }
             item {
                 InfoCard(container = MaterialTheme.colorScheme.surfaceContainer) {
@@ -100,7 +93,7 @@ fun DirectoryScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: DirectoryViewMode
             }
             items(s.services, key = { it.id }) { ServiceCard(it, vm.actions) }
             item {
-                Text("Información verificada en fuentes oficiales (nov 2026). Los horarios pueden cambiar; confirma antes de acudir.",
+                Text("Datos verificados en fuentes oficiales (nov 2026).",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -131,9 +124,8 @@ fun ServiceCard(service: SupportService, actions: ExternalActions) {
                 Text(service.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 service.distanceKm?.let { Text(GeoDistance.format(it), style = MaterialTheme.typography.labelLarge, color = accent) }
             }
-            Text(service.description, style = MaterialTheme.typography.bodyMedium)
             Text(
-                (if (service.is24h) "24 horas · " else "") + service.schedule,
+                (if (service.is24h && !service.schedule.startsWith("24 horas")) "24 horas · " else "") + service.schedule,
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             service.phone?.let { p ->

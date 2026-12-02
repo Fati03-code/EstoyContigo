@@ -43,7 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () -> Unit, vm: DirectoryViewModel = koinViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val actions = vm.actions
-    val crisis = s.services.filter { it.category == ServiceCategory.CRISIS }
+    val crisis = s.services.filter { it.category == ServiceCategory.CRISIS && it.id != "emergencias_911" }
     val upiicsa = s.services.firstOrNull { it.id == "orientacion_upiicsa" }
         ?: s.services.firstOrNull { it.category == ServiceCategory.UPIICSA }
 
@@ -97,7 +97,7 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
             upiicsa?.let { svc ->
                 SchoolSupportCard(svc, actions, title = "En la escuela: ${svc.name}")
                 OutlinedButton(onClick = onDirectory, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("Ver más contactos de apoyo psicológico")
+                    Text("Ver directorio de apoyo")
                 }
             }
 
