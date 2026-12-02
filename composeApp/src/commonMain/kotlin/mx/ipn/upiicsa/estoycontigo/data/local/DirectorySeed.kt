@@ -8,7 +8,7 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
  * Datos verificados en fuentes oficiales en noviembre de 2026. Revisar cada semestre y subir SEED_VERSION.
  */
 object DirectorySeed {
-    const val SEED_VERSION = 3
+    const val SEED_VERSION = 4
     const val VERIFIED_LABEL = "Información verificada en noviembre de 2026"
 
     const val LINEA_DE_LA_VIDA = "8009112000"
@@ -47,7 +47,7 @@ object DirectorySeed {
             email = "orientacionupiicsa@ipn.mx",
             address = "Edificio de Gobierno, 1er piso. Av. Té 950, Granjas México, Iztacalco, CDMX",
             schedule = "Lunes a viernes 8:00–14:00 y 16:00–20:00",
-            is24h = false, latitude = 19.39393, longitude = -99.09038,
+            is24h = false, latitude = 19.3960254, longitude = -99.0923836,
             website = "https://www.upiicsa.ipn.mx/estudiantes/orientacion-juvenil.html",
             sortOrder = 2,
         ),

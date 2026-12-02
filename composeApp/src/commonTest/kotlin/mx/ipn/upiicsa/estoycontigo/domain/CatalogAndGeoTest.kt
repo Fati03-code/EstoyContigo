@@ -32,11 +32,11 @@ class CatalogAndGeoTest {
         }
     }
 
-    @Test fun haversineUpiicsaToZocaloIsAboutSevenKm() {
-        val upiicsa = GeoPoint(19.39393, -99.09038)
+    @Test fun haversineUpiicsaToZocaloIsAboutSixKm() {
+        val upiicsa = GeoPoint(19.3960254, -99.0923836)
         val zocalo = GeoPoint(19.43260, -99.13320)
         val km = GeoDistance.haversineKm(upiicsa, zocalo)
-        assertTrue(km in 6.0..7.5, "distancia $km")
+        assertTrue(km in 5.5..6.5, "distancia $km")
         assertEquals(0.0, GeoDistance.haversineKm(upiicsa, upiicsa), 1e-9)
         assertEquals("850 m", GeoDistance.format(0.85))
         assertEquals("6.2 km", GeoDistance.format(6.27))
