@@ -61,7 +61,7 @@ iOS: abre `iosApp/iosApp.xcodeproj` en Xcode, elige tu equipo en *Signing & Capa
 
 ### Firebase (opcional)
 
-Sin configuración, la app funciona sin cuenta y los registros quedan pendientes (naranja). Para activar la nube, agrega a `local.properties` (no se sube a git):
+Sin configuración, la cuenta (nombre, correo y contraseña) se guarda solo en el teléfono y los registros quedan pendientes (naranja). Para activar la nube, agrega a `local.properties` (no se sube a git):
 
 ```properties
 FIREBASE_API_KEY=...
