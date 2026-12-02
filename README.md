@@ -10,13 +10,13 @@ App de acompañamiento emocional para estudiantes de UPIICSA-IPN, para **Android
 |---|---|
 | Onboarding | Presenta a Leono (mascota gato), muestra el aviso de que la app no sustituye atención profesional y pide aceptar la privacidad. |
 | SOS | Botón visible en todas las pantallas: 911, Línea de la Vida, SAPTEL, LOCATEL, Consejo Ciudadano, contacto de confianza y Orientación Juvenil UPIICSA. Funciona sin internet. |
-| Registro de ánimo | 6 emociones con colores neutros, intensidad 1–5, motivos estudiantiles (exámenes, entregas, transporte, dinero…), nota de hasta 500 caracteres y foto opcional. |
+| Registro de ánimo | 5 estados con las caras de Leono (muy bien, bien, neutral, mal, muy mal) y colores vivos. Al elegir uno se abre un menú para indicar el porqué (exámenes, entregas, transporte, dinero…) con consejos de manejo para ese motivo; nota de hasta 500 caracteres y foto opcional. |
 | Agita para registrar | El acelerómetro detecta tres sacudidas y abre el registro. |
 | Diario | Historial con indicador **naranja (pendiente)** / **verde (en la nube)**, resumen de 30 días y borrado. |
 | Micro-pausas (1–3 min) | Suspiro fisiológico, respiración cuadrada, 4-7-8, coherente, anclaje 5-4-3-2-1, soltar hombros y autocompasión. Se pueden hacer entre clases o en el transporte; el acelerómetro detecta si vas en movimiento. |
 | Directorio de apoyo | Precargado en Room (offline). Con GPS se ordena por cercanía; botones para llamar, escribir y abrir el mapa. |
 | Notificaciones | Recordatorio diario "¿Cómo te sientes hoy?" y modo época de exámenes. Sin datos emocionales en la pantalla de bloqueo. |
-| Detección de riesgo | Si una nota contiene frases de crisis, o hay 3 registros difíciles de intensidad alta entre los últimos 5, la app muestra apoyo y líneas de crisis. No diagnostica. |
+| Detección de riesgo | Si una nota contiene frases de crisis, o hay 3 registros "mal" o "muy mal" entre los últimos 5, la app muestra apoyo y líneas de crisis. No diagnostica. |
 | Cuenta y nube (opcional) | Firebase Auth + Firestore + Storage con reglas por usuario. Sin cuenta, la app funciona completa en el teléfono. |
 | Ajustes | Tema claro/oscuro/sistema, vibración, contacto de confianza, recordatorios, borrar todos mis datos y borrar cuenta. |
 | Accesibilidad | Descripciones para TalkBack/VoiceOver, texto escalable, contraste AA y áreas táctiles de 48 dp. |

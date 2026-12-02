@@ -11,7 +11,7 @@ Equipo de desarrollo de EstoyContigo (Programación de Dispositivos Móviles, UP
 
 | Dato | ¿Sensible? | Dónde se guarda | ¿Obligatorio? |
 |---|---|---|---|
-| Emoción, intensidad, motivos y nota | **Sí** (estado emocional) | En tu teléfono (Room). En la nube solo si creas cuenta. | No |
+| Estado de ánimo, motivos y nota | **Sí** (estado emocional) | En tu teléfono (Room). En la nube solo si creas cuenta. | No |
 | Foto del día | Puede serlo | En tu teléfono, sin datos de ubicación. En la nube solo con cuenta. | No |
 | Correo y contraseña | No | Firebase Authentication (la contraseña nunca la ve el equipo) | Solo para respaldo |
 | Ubicación aproximada | No se guarda | Se usa en el momento para ordenar el directorio | No |

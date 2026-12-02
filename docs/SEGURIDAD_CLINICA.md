@@ -13,7 +13,7 @@ Implementada en `RiskDetector` (`domain/usecase`), con pruebas en `RiskDetectorT
 | Señal | Regla | Respuesta de la app |
 |---|---|---|
 | Posible crisis | La nota contiene frases como "quiero morir", "hacerme daño", "suicid…" (sin importar acentos o mayúsculas) | Pantalla de apoyo inmediato: 911, Línea de la Vida, SAPTEL, contacto de confianza y Orientación UPIICSA. Mensaje cálido, sin alarma. |
-| Malestar sostenido | 3 o más registros de emociones difíciles con intensidad ≥ 4 entre los últimos 5 | Aviso suave en Inicio y tras guardar, invitando a hablar con Orientación Juvenil UPIICSA. |
+| Malestar sostenido | 3 o más registros "mal" o "muy mal" entre los últimos 5 (los registros antiguos de tristeza, enojo, ansiedad o cansancio cuentan como "mal") | Aviso suave en Inicio y tras guardar, invitando a hablar con Orientación Juvenil UPIICSA. |
 | Estrés escolar común (p. ej. "el examen me tiene muerto") | No coincide con frases de crisis. Ante la duda se prefiere mostrar ayuda (falso positivo) a omitirla | Recomendación de micro-pausa según la emoción. |
 
 La app **no envía alertas a terceros** ni avisa a nadie sin acción del estudiante: llamar al contacto de confianza es un botón que él decide pulsar.
@@ -38,3 +38,7 @@ Los datos están precargados en Room (`DirectorySeed`) y se pueden actualizar su
 - Lenguaje en segunda persona, cálido y breve; sin tecnicismos clínicos.
 - Colores neutros y desaturados por emoción; el estado nunca depende solo del color (siempre hay ícono y texto, p. ej. "Pendiente"/"En la nube").
 - Contraste AA, texto escalable, áreas táctiles ≥ 48 dp y descripciones para lectores de pantalla.
+
+## Consejos por motivo
+
+Al elegir un estado, el estudiante indica el porqué y recibe consejos breves (menos de 3 minutos) del catálogo `CopingTips`. Son sugerencias de autocuidado, no tratamiento. En "muy mal" el primer consejo siempre invita a usar SOS y se muestra un botón directo a las líneas de crisis.
