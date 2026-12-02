@@ -54,7 +54,7 @@ class AndroidReminderScheduler(context: Context) : ReminderScheduler {
         val request = PeriodicWorkRequestBuilder<DailyReminderWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(delayUntil(hour, minute), TimeUnit.MILLISECONDS)
             .build()
-        wm.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.UPDATE, request)
+        wm.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
 
     override fun cancelDaily() {
@@ -65,7 +65,7 @@ class AndroidReminderScheduler(context: Context) : ReminderScheduler {
         val request = PeriodicWorkRequestBuilder<MissingEntryWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(delayUntil(hour, minute), TimeUnit.MILLISECONDS)
             .build()
-        wm.enqueueUniquePeriodicWork(MISSING, ExistingPeriodicWorkPolicy.UPDATE, request)
+        wm.enqueueUniquePeriodicWork(MISSING, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
 
     override fun cancelMissingEntry() {
