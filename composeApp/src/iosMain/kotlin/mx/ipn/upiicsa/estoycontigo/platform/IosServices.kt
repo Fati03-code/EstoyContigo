@@ -210,7 +210,7 @@ class IosReminderScheduler : ReminderScheduler {
             setTitle(title)
             setBody(body)
             setSound(UNNotificationSound.defaultSound)
-            setUserInfo(mapOf("destination" to if (id.startsWith(DAILY)) "mood" else "interventions"))
+            setUserInfo(mapOf("destination" to if (id.startsWith(DAILY) || id.startsWith(MISSING)) "mood" else "interventions"))
         }
         val comps = NSDateComponents().apply {
             this.hour = hour.toLong(); this.minute = minute.toLong()
@@ -222,10 +222,30 @@ class IosReminderScheduler : ReminderScheduler {
 
     override fun scheduleDaily(hour: Int, minute: Int) {
         cancelDaily()
-        schedule(DAILY, "EstoyContigo", "¿Cómo te sientes hoy?", hour, minute, repeats = true)
+        schedule(DAILY, "Estoy Contigo", "¿Cómo te sientes hoy?", hour, minute, repeats = true)
     }
 
     override fun cancelDaily() = center.removePendingNotificationRequestsWithIdentifiers(listOf(DAILY))
+
+    // iOS no puede revisar el diario al momento del aviso: se programan avisos de un solo día
+    // y se reprograman al abrir la app o al guardar un registro, omitiendo hoy si ya hay uno.
+    override fun scheduleMissingEntry(hour: Int, minute: Int) = refreshMissingEntry(hour, minute, registeredToday = false)
+
+    override fun refreshMissingEntry(hour: Int, minute: Int, registeredToday: Boolean) {
+        cancelMissingEntry()
+        val dayMs = 86_400_000L
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val start = if (registeredToday) 1 else 0
+        (start until MISSING_DAYS).forEach { i ->
+            val date = kotlin.time.Instant.fromEpochMilliseconds(now + i * dayMs)
+                .toLocalDateTime(TimeZone.currentSystemDefault())
+            schedule("$MISSING-$i", "Aún no registras tu ánimo de hoy", "Leono te espera. Registrarlo toma menos de un minuto.",
+                hour, minute, repeats = false, day = date.dayOfMonth, month = date.monthNumber)
+        }
+    }
+
+    override fun cancelMissingEntry() =
+        center.removePendingNotificationRequestsWithIdentifiers((0 until MISSING_DAYS).map { "$MISSING-$it" } + MISSING)
 
     override fun setExamMode(enabled: Boolean) {
         val ids = (0 until EXAM_DAYS).map { "$EXAM-$it" }
@@ -243,8 +263,10 @@ class IosReminderScheduler : ReminderScheduler {
 
     private companion object {
         const val DAILY = "daily-reminder"
+        const val MISSING = "missing-entry"
         const val EXAM = "exam-tip"
         const val EXAM_DAYS = 14
+        const val MISSING_DAYS = 14
     }
 }
 

@@ -26,6 +26,11 @@ interface LocationProvider {
 interface ReminderScheduler {
     fun scheduleDaily(hour: Int, minute: Int)
     fun cancelDaily()
+    /** Aviso diario a la hora elegida, solo si ese día aún no hay registro de ánimo. */
+    fun scheduleMissingEntry(hour: Int, minute: Int)
+    fun cancelMissingEntry()
+    /** Para plataformas que no pueden revisar el diario al momento del aviso (iOS): omite hoy si ya hay registro. */
+    fun refreshMissingEntry(hour: Int, minute: Int, registeredToday: Boolean) = Unit
     fun setExamMode(enabled: Boolean)
 }
 

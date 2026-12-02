@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +25,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
+import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
+import mx.ipn.upiicsa.estoycontigo.ui.components.formatPhone
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -52,7 +65,7 @@ import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.SettingsViewModel
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.SettingsUiState
 import org.koin.compose.viewmodel.koinViewModel
 
-private val reminderTimes = listOf(8 to 0, 13 to 0, 18 to 0, 20 to 0, 22 to 0)
+private enum class TimeTarget { DAILY, MISSING }
 
 @Composable
 fun SettingsScreen(
@@ -72,8 +85,9 @@ fun SettingsScreen(
     var showNotifRationale by rememberSaveable { mutableStateOf(false) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
     var showSignOut by rememberSaveable { mutableStateOf(false) }
-    var trustedName by rememberSaveable(settings.trustedContactName) { mutableStateOf(settings.trustedContactName) }
-    var trustedPhone by rememberSaveable(settings.trustedContactPhone) { mutableStateOf(settings.trustedContactPhone) }
+    var trustedName by rememberSaveable { mutableStateOf("") }
+    var trustedPhone by rememberSaveable { mutableStateOf("") }
+    var editingTime by rememberSaveable { mutableStateOf<TimeTarget?>(null) }
     var phoneError by rememberSaveable { mutableStateOf(false) }
 
     val notifications = rememberPermissionRequester(AppPermission.NOTIFICATIONS) { granted ->
@@ -83,6 +97,15 @@ fun SettingsScreen(
     fun withNotifications(action: () -> Unit) {
         if (notifications.status == PermissionStatus.GRANTED) action()
         else { pendingAction = action; showNotifRationale = true }
+    }
+
+    editingTime?.let { target ->
+        val (h, m) = if (target == TimeTarget.DAILY) settings.reminderHour to settings.reminderMinute
+        else settings.missingReminderHour to settings.missingReminderMinute
+        TimePickerDialog(h, m, onDismiss = { editingTime = null }) { hour, minute ->
+            if (target == TimeTarget.DAILY) vm.setReminder(true, hour, minute) else vm.setMissingReminder(true, hour, minute)
+            editingTime = null
+        }
     }
 
     LaunchedEffect(message) {
@@ -99,12 +122,13 @@ fun SettingsScreen(
                 if (on) withNotifications { vm.setReminder(true) } else vm.setReminder(false)
             }
             if (settings.reminderEnabled) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    reminderTimes.forEach { (h, m) ->
-                        SelectableChipRow(Dates.hhmm(h, m), settings.reminderHour == h && settings.reminderMinute == m,
-                            { vm.setReminder(true, h, m) })
-                    }
-                }
+                TimeRow(settings.reminderHour, settings.reminderMinute) { editingTime = TimeTarget.DAILY }
+            }
+            ToggleRow("Avisarme si aún no registro mi emoción del día", settings.missingReminderEnabled) { on ->
+                if (on) withNotifications { vm.setMissingReminder(true) } else vm.setMissingReminder(false)
+            }
+            if (settings.missingReminderEnabled) {
+                TimeRow(settings.missingReminderHour, settings.missingReminderMinute) { editingTime = TimeTarget.MISSING }
             }
             ToggleRow("Modo época de exámenes (una pausa sugerida al día)", settings.examMode) { on ->
                 if (on) withNotifications { vm.setExamMode(true) } else vm.setExamMode(false)
@@ -125,16 +149,28 @@ fun SettingsScreen(
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            SectionTitle("Contacto de confianza")
-            Text("Aparecerá en la pantalla SOS para llamarle con un toque. Se guarda solo en tu teléfono.",
+            SectionTitle("Contactos de confianza")
+            Text("Aparecen en la pantalla SOS para llamarles con un toque. Se guardan solo en tu teléfono.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            settings.trustedContacts.forEach { contact ->
+                TrustedContactRow(contact, onRemove = { vm.removeTrustedContact(contact) })
+            }
             OutlinedTextField(trustedName, { trustedName = it }, label = { Text("Nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
                 trustedPhone, { trustedPhone = it; phoneError = false }, label = { Text("Teléfono") }, singleLine = true,
                 isError = phoneError, supportingText = if (phoneError) { { Text("Escribe un teléfono válido (10 dígitos)") } } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedButton(onClick = { phoneError = !vm.saveTrustedContact(trustedName, trustedPhone) }) { Text("Guardar contacto") }
+            OutlinedButton(onClick = {
+                if (vm.addTrustedContact(trustedName, trustedPhone)) {
+                    trustedName = ""
+                    trustedPhone = ""
+                } else {
+                    phoneError = true
+                }
+            }) {
+                Text(if (settings.trustedContacts.isEmpty()) "Guardar contacto" else "Agregar otro contacto")
+            }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle("Cuenta y datos")
@@ -209,6 +245,45 @@ fun SettingsScreen(
             },
             dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Cancelar") } },
         )
+    }
+}
+
+@Composable
+private fun TimeRow(hour: Int, minute: Int, onEdit: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Schedule, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(8.dp))
+        Text("Hora: ${Dates.hhmm(hour, minute)}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cambiar hora") }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimePickerDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onConfirm: (Int, Int) -> Unit) {
+    val state = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Elige la hora") },
+        text = { TimePicker(state = state) },
+        confirmButton = { TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text("Guardar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+@Composable
+private fun TrustedContactRow(contact: TrustedContact, onRemove: () -> Unit) {
+    InfoCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(contact.name.ifBlank { "Contacto de confianza" }, style = MaterialTheme.typography.titleSmall)
+                Text(formatPhone(contact.phone), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "Eliminar ${contact.name}") }
+        }
     }
 }
 

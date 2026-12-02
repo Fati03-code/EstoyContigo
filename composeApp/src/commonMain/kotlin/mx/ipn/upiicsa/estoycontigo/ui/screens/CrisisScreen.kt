@@ -87,10 +87,10 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
                 }
             }
 
-            if (s.trustedPhone.isNotBlank()) {
-                OutlinedButton(onClick = { actions.dial(s.trustedPhone) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            s.trustedContacts.forEach { contact ->
+                OutlinedButton(onClick = { actions.dial(contact.phone) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Icon(Icons.Outlined.Person, null); Spacer(Modifier.width(8.dp))
-                    Text("Llamar a ${s.trustedName.ifBlank { "mi contacto de confianza" }}")
+                    Text("Llamar a ${contact.name.ifBlank { "mi contacto de confianza" }}")
                 }
             }
 

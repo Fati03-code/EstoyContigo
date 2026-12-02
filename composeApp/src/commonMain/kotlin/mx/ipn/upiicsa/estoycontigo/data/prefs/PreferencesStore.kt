@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import mx.ipn.upiicsa.estoycontigo.domain.model.AuthSession
 import mx.ipn.upiicsa.estoycontigo.domain.model.LocalAccount
 import mx.ipn.upiicsa.estoycontigo.domain.model.ThemeMode
+import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
 import mx.ipn.upiicsa.estoycontigo.domain.model.UserSettings
 import okio.Path.Companion.toPath
 
@@ -40,6 +41,11 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         val themeMode = stringPreferencesKey("theme_mode")
         val trustedName = stringPreferencesKey("trusted_contact_name")
         val trustedPhone = stringPreferencesKey("trusted_contact_phone")
+        val trustedList = stringPreferencesKey("trusted_contacts")
+        val missingEnabled = booleanPreferencesKey("missing_reminder_enabled")
+        val missingHour = intPreferencesKey("missing_reminder_hour")
+        val missingMinute = intPreferencesKey("missing_reminder_minute")
+        val notificationPromptShown = booleanPreferencesKey("notification_prompt_shown")
         val lastSyncAt = longPreferencesKey("last_sync_at")
         val directorySeedVersion = intPreferencesKey("directory_seed_version")
         val userName = stringPreferencesKey("user_name")
@@ -67,8 +73,11 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
             shakeEnabled = p[Keys.shakeEnabled] ?: true,
             hapticsEnabled = p[Keys.hapticsEnabled] ?: true,
             themeMode = ThemeMode.entries.firstOrNull { it.name == p[Keys.themeMode] } ?: ThemeMode.SYSTEM,
-            trustedContactName = p[Keys.trustedName] ?: "",
-            trustedContactPhone = p[Keys.trustedPhone] ?: "",
+            missingReminderEnabled = p[Keys.missingEnabled] ?: false,
+            missingReminderHour = p[Keys.missingHour] ?: 21,
+            missingReminderMinute = p[Keys.missingMinute] ?: 0,
+            notificationPromptShown = p[Keys.notificationPromptShown] ?: false,
+            trustedContacts = p[Keys.trustedList]?.let(::decodeContacts) ?: legacyContact(p),
             lastSyncAt = p[Keys.lastSyncAt] ?: 0L,
             userName = p[Keys.userName] ?: "",
             loggedIn = p[Keys.loggedIn] ?: !p[Keys.authUid].isNullOrBlank(),
@@ -101,9 +110,22 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setShakeEnabled(enabled: Boolean) = dataStore.edit { it[Keys.shakeEnabled] = enabled }
     suspend fun setHapticsEnabled(enabled: Boolean) = dataStore.edit { it[Keys.hapticsEnabled] = enabled }
     suspend fun setThemeMode(mode: ThemeMode) = dataStore.edit { it[Keys.themeMode] = mode.name }
-    suspend fun setTrustedContact(name: String, phone: String) = dataStore.edit {
-        it[Keys.trustedName] = name
-        it[Keys.trustedPhone] = phone
+    suspend fun setMissingReminder(enabled: Boolean, hour: Int, minute: Int) = dataStore.edit {
+        it[Keys.missingEnabled] = enabled
+        it[Keys.missingHour] = hour
+        it[Keys.missingMinute] = minute
+    }
+    suspend fun setNotificationPromptShown() = dataStore.edit { it[Keys.notificationPromptShown] = true }
+
+    suspend fun setTrustedContacts(contacts: List<TrustedContact>) = dataStore.edit {
+        it[Keys.trustedList] = encodeContacts(contacts)
+        it.remove(Keys.trustedName)
+        it.remove(Keys.trustedPhone)
+    }
+
+    private fun legacyContact(p: Preferences): List<TrustedContact> {
+        val phone = p[Keys.trustedPhone].orEmpty()
+        return if (phone.isBlank()) emptyList() else listOf(TrustedContact(p[Keys.trustedName].orEmpty(), phone))
     }
     suspend fun setLastSyncAt(millis: Long) = dataStore.edit { it[Keys.lastSyncAt] = millis }
 
@@ -148,3 +170,15 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun clearAll() = dataStore.edit { it.clear() }
 }
+
+private const val FIELD_SEP = '\u001F'
+private const val ROW_SEP = '\u001E'
+
+internal fun encodeContacts(contacts: List<TrustedContact>): String =
+    contacts.joinToString(ROW_SEP.toString()) { "${it.name.replace(FIELD_SEP, ' ').replace(ROW_SEP, ' ')}$FIELD_SEP${it.phone}" }
+
+internal fun decodeContacts(raw: String): List<TrustedContact> =
+    raw.split(ROW_SEP).mapNotNull { row ->
+        val parts = row.split(FIELD_SEP)
+        if (parts.size == 2 && parts[1].isNotBlank()) TrustedContact(parts[0], parts[1]) else null
+    }

@@ -19,6 +19,7 @@ object Notifications {
     const val EXTRA_DESTINATION = "destination"
     private const val ID_DAILY = 1001
     private const val ID_EXAM = 1002
+    private const val ID_MISSING = 1003
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -36,6 +37,13 @@ object Notifications {
         context, ID_DAILY, CHANNEL_REMINDERS,
         title = "¿Cómo te sientes hoy?",
         text = "Leono está aquí. Registrar tu ánimo toma menos de un minuto.",
+        destination = "mood",
+    )
+
+    fun showMissingEntry(context: Context) = show(
+        context, ID_MISSING, CHANNEL_REMINDERS,
+        title = "Aún no registras tu ánimo de hoy",
+        text = "Leono te espera. Registrarlo toma menos de un minuto.",
         destination = "mood",
     )
 

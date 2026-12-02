@@ -13,12 +13,17 @@ data class UserSettings(
     val shakeEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val trustedContactName: String = "",
-    val trustedContactPhone: String = "",
+    val missingReminderEnabled: Boolean = false,
+    val missingReminderHour: Int = 21,
+    val missingReminderMinute: Int = 0,
+    val notificationPromptShown: Boolean = false,
+    val trustedContacts: List<TrustedContact> = emptyList(),
     val lastSyncAt: Long = 0L,
     val userName: String = "",
     val loggedIn: Boolean = false,
 )
+
+data class TrustedContact(val name: String, val phone: String)
 
 /** Cuenta guardada solo en el teléfono cuando la nube no está configurada. */
 data class LocalAccount(val name: String, val email: String, val passwordHash: String, val salt: String)

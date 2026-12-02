@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
+import mx.ipn.upiicsa.estoycontigo.data.repository.MoodRepository
+import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
 import mx.ipn.upiicsa.estoycontigo.data.sync.SyncManager
 import mx.ipn.upiicsa.estoycontigo.data.sync.SyncResult
 
@@ -26,6 +28,22 @@ class DailyReminderWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (prefs.currentSettings().reminderEnabled) Notifications.showDailyReminder(applicationContext)
+        return Result.success()
+    }
+}
+
+/** Avisa solo si la persona aún no registra su ánimo hoy. */
+class MissingEntryWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val prefs: PreferencesStore,
+    private val moods: MoodRepository,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val settings = prefs.currentSettings()
+        if (!settings.missingReminderEnabled || !settings.loggedIn) return Result.success()
+        val registeredToday = moods.recent(1).firstOrNull()?.let { Dates.localDate(it.createdAt) == Dates.today() } == true
+        if (!registeredToday) Notifications.showMissingEntry(applicationContext)
         return Result.success()
     }
 }

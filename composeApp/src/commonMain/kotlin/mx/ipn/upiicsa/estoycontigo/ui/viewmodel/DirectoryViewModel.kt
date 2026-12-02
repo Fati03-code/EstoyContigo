@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,8 +25,7 @@ data class DirectoryUiState(
     val filter: ServiceCategory? = null,
     val location: GeoPoint? = null,
     val locationState: LocationState = LocationState.IDLE,
-    val trustedName: String = "",
-    val trustedPhone: String = "",
+    val trustedContacts: List<TrustedContact> = emptyList(),
 )
 
 class DirectoryViewModel(
@@ -48,8 +48,7 @@ class DirectoryViewModel(
             filter = f,
             location = loc,
             locationState = locState,
-            trustedName = settings.trustedContactName,
-            trustedPhone = settings.trustedContactPhone,
+            trustedContacts = settings.trustedContacts,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DirectoryUiState())
 

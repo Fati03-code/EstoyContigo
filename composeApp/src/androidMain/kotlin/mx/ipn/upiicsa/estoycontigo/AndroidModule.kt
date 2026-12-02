@@ -26,6 +26,7 @@ import mx.ipn.upiicsa.estoycontigo.work.AndroidReminderScheduler
 import mx.ipn.upiicsa.estoycontigo.work.AndroidSyncScheduler
 import mx.ipn.upiicsa.estoycontigo.work.DailyReminderWorker
 import mx.ipn.upiicsa.estoycontigo.work.ExamModeWorker
+import mx.ipn.upiicsa.estoycontigo.work.MissingEntryWorker
 import mx.ipn.upiicsa.estoycontigo.work.SyncWorker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.dsl.module
@@ -47,5 +48,6 @@ fun androidModule(context: Context) = module {
     single<Haptics> { AndroidHaptics(context) }
     workerOf(::SyncWorker)
     workerOf(::DailyReminderWorker)
+    workerOf(::MissingEntryWorker)
     workerOf(::ExamModeWorker)
 }

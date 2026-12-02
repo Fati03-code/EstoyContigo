@@ -22,6 +22,7 @@ import mx.ipn.upiicsa.estoycontigo.domain.usecase.CredentialsValidator
 import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
 import mx.ipn.upiicsa.estoycontigo.platform.MotionSensor
 import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
+import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
 import mx.ipn.upiicsa.estoycontigo.platform.SyncScheduler
 
 data class SettingsUiState(
@@ -69,17 +70,32 @@ class SettingsViewModel(
         reminders.setExamMode(enabled)
     }
 
+    fun setMissingReminder(
+        enabled: Boolean,
+        hour: Int = state.value.settings.missingReminderHour,
+        minute: Int = state.value.settings.missingReminderMinute,
+    ) = viewModelScope.launch {
+        prefs.setMissingReminder(enabled, hour, minute)
+        if (enabled) reminders.scheduleMissingEntry(hour, minute) else reminders.cancelMissingEntry()
+    }
+
     fun setShake(enabled: Boolean) = viewModelScope.launch { prefs.setShakeEnabled(enabled) }
     fun setHaptics(enabled: Boolean) = viewModelScope.launch { prefs.setHapticsEnabled(enabled) }
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { prefs.setThemeMode(mode) }
 
-    fun saveTrustedContact(name: String, phone: String): Boolean {
-        if (phone.isNotBlank() && !CredentialsValidator.isValidPhone(phone)) return false
+    /** Devuelve false si el teléfono no es válido; si se guarda, la pantalla limpia el formulario. */
+    fun addTrustedContact(name: String, phone: String): Boolean {
+        if (phone.isBlank() || !CredentialsValidator.isValidPhone(phone)) return false
+        val contact = TrustedContact(name.trim(), phone.filter { it.isDigit() || it == '+' })
         viewModelScope.launch {
-            prefs.setTrustedContact(name.trim(), phone.filter { it.isDigit() || it == '+' })
+            prefs.setTrustedContacts(state.value.settings.trustedContacts.filterNot { it.phone == contact.phone } + contact)
             _message.value = "Contacto de confianza guardado"
         }
         return true
+    }
+
+    fun removeTrustedContact(contact: TrustedContact) = viewModelScope.launch {
+        prefs.setTrustedContacts(state.value.settings.trustedContacts - contact)
     }
 
     // NonCancellable: salir de Ajustes no debe dejar el cierre o el borrado a medias.
@@ -137,6 +153,7 @@ class SettingsViewModel(
     private suspend fun wipeLocalData() {
         syncScheduler.cancelAll()
         reminders.cancelDaily()
+        reminders.cancelMissingEntry()
         reminders.setExamMode(false)
         moods.deleteAllLocal()
         prefs.clearAll()
