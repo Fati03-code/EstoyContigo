@@ -1,6 +1,11 @@
 package mx.ipn.upiicsa.estoycontigo.work
 
+import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -47,29 +52,22 @@ class AndroidSyncScheduler(context: Context) : SyncScheduler {
     }
 }
 
-class AndroidReminderScheduler(context: Context) : ReminderScheduler {
+class AndroidReminderScheduler(private val context: Context) : ReminderScheduler {
     private val wm = WorkManager.getInstance(context)
 
-    override fun scheduleDaily(hour: Int, minute: Int) {
-        val request = PeriodicWorkRequestBuilder<DailyReminderWorker>(1, TimeUnit.DAYS)
-            .setInitialDelay(delayUntil(hour, minute), TimeUnit.MILLISECONDS)
-            .build()
-        wm.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
+    init {
+        // Las versiones anteriores usaban trabajos periódicos de WorkManager; ahora son alarmas.
+        listOf(DAILY, MISSING, EXAM).forEach(wm::cancelUniqueWork)
     }
 
-    override fun cancelDaily() {
-        wm.cancelUniqueWork(DAILY)
-    }
+    override fun scheduleDaily(hour: Int, minute: Int) = ReminderAlarms.schedule(context, ReminderKind.DAILY, hour, minute)
 
-    override fun scheduleMissingEntry(hour: Int, minute: Int) {
-        val request = PeriodicWorkRequestBuilder<MissingEntryWorker>(1, TimeUnit.DAYS)
-            .setInitialDelay(delayUntil(hour, minute), TimeUnit.MILLISECONDS)
-            .build()
-        wm.enqueueUniquePeriodicWork(MISSING, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
-    }
+    override fun cancelDaily() = ReminderAlarms.cancel(context, ReminderKind.DAILY)
+
+    override fun scheduleMissingEntry(hour: Int, minute: Int) = ReminderAlarms.schedule(context, ReminderKind.MISSING, hour, minute)
 
     override fun cancelMissingEntry() {
-        wm.cancelUniqueWork(MISSING)
+        ReminderAlarms.cancel(context, ReminderKind.MISSING)
         wm.cancelUniqueWork(MISSING_SOON)
     }
 
@@ -82,13 +80,21 @@ class AndroidReminderScheduler(context: Context) : ReminderScheduler {
 
     override fun setExamMode(enabled: Boolean) {
         if (enabled) {
-            val request = PeriodicWorkRequestBuilder<ExamModeWorker>(1, TimeUnit.DAYS)
-                .setInitialDelay(delayUntil(12, 30), TimeUnit.MILLISECONDS)
-                .build()
-            wm.enqueueUniquePeriodicWork(EXAM, ExistingPeriodicWorkPolicy.UPDATE, request)
+            ReminderAlarms.schedule(context, ReminderKind.EXAM, ReminderAlarms.EXAM_HOUR, ReminderAlarms.EXAM_MINUTE)
+            // Primera pausa sugerida al activar el modo, para confirmar que los avisos llegan.
+            Notifications.showExamTip(context, ExamModeWorker.EXAM_TIPS.random())
         } else {
-            wm.cancelUniqueWork(EXAM)
+            ReminderAlarms.cancel(context, ReminderKind.EXAM)
         }
+    }
+
+    override fun requestExactTiming() {
+        if (Build.VERSION.SDK_INT < 31) return
+        if (context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) return
+        context.startActivity(
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     private fun delayUntil(hour: Int, minute: Int): Long {

@@ -61,13 +61,19 @@ class SettingsViewModel(
     fun setReminder(enabled: Boolean, hour: Int = state.value.settings.reminderHour, minute: Int = state.value.settings.reminderMinute) {
         viewModelScope.launch {
             prefs.setReminder(enabled, hour, minute)
-            if (enabled) reminders.scheduleDaily(hour, minute) else reminders.cancelDaily()
+            if (enabled) {
+                reminders.scheduleDaily(hour, minute)
+                reminders.requestExactTiming()
+            } else {
+                reminders.cancelDaily()
+            }
         }
     }
 
     fun setExamMode(enabled: Boolean) = viewModelScope.launch {
         prefs.setExamMode(enabled)
         reminders.setExamMode(enabled)
+        if (enabled) reminders.requestExactTiming()
     }
 
     fun setMissingReminder(
@@ -76,7 +82,12 @@ class SettingsViewModel(
         minute: Int = state.value.settings.missingReminderMinute,
     ) = viewModelScope.launch {
         prefs.setMissingReminder(enabled, hour, minute)
-        if (enabled) reminders.scheduleMissingEntry(hour, minute) else reminders.cancelMissingEntry()
+        if (enabled) {
+            reminders.scheduleMissingEntry(hour, minute)
+            reminders.requestExactTiming()
+        } else {
+            reminders.cancelMissingEntry()
+        }
     }
 
     fun setShake(enabled: Boolean) = viewModelScope.launch { prefs.setShakeEnabled(enabled) }
