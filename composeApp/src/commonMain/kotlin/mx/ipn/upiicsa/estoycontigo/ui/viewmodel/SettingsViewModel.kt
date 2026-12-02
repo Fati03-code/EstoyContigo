@@ -27,6 +27,7 @@ data class SettingsUiState(
     val email: String? = null,
     val cloudAvailable: Boolean = false,
     val accelerometerAvailable: Boolean = true,
+    val pendingCount: Int = 0,
 )
 
 class SettingsViewModel(
@@ -41,8 +42,8 @@ class SettingsViewModel(
     val actions: ExternalActions,
 ) : ViewModel() {
 
-    val state: StateFlow<SettingsUiState> = combine(prefs.settings, auth.session) { s, session ->
-        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable)
+    val state: StateFlow<SettingsUiState> = combine(prefs.settings, auth.session, moods.pendingCount) { s, session, pending ->
+        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable, pending)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState())
 
     private val _message = MutableStateFlow<String?>(null)
@@ -74,9 +75,18 @@ class SettingsViewModel(
         return true
     }
 
-    fun signOut() = viewModelScope.launch {
+    /** En un teléfono compartido, [wipeLocal] evita que la siguiente cuenta vea o respalde este diario. */
+    fun signOut(wipeLocal: Boolean, onWiped: () -> Unit) = viewModelScope.launch {
+        if (!wipeLocal) {
+            auth.signOut()
+            _message.value = "Sesión cerrada. Tus registros siguen en este teléfono."
+            return@launch
+        }
+        runCatching { sync.syncPending() }
         auth.signOut()
-        _message.value = "Sesión cerrada. Tus registros siguen en este teléfono."
+        wipeLocalData()
+        _message.value = "Sesión cerrada y datos de este teléfono borrados."
+        onWiped()
     }
 
     /** Derecho de cancelación: borra registros, fotos y preferencias (y la cuenta en la nube si se pide). */
@@ -85,14 +95,18 @@ class SettingsViewModel(
         if (includeCloud && auth.isCloudAvailable) {
             cloudOk = runCatching { sync.deleteAllRemote() }.getOrDefault(false)
         }
+        wipeLocalData()
+        _message.value = if (cloudOk) "Se eliminaron todos tus datos." else
+            "Se borraron los datos del teléfono. No se pudo borrar la nube: revisa tu conexión e inténtalo de nuevo."
+        onDone()
+    }
+
+    private suspend fun wipeLocalData() {
         syncScheduler.cancelAll()
         reminders.cancelDaily()
         reminders.setExamMode(false)
         moods.deleteAllLocal()
         prefs.clearAll()
         directory.ensureSeeded()
-        _message.value = if (cloudOk) "Se eliminaron todos tus datos." else
-            "Se borraron los datos del teléfono. No se pudo borrar la nube: revisa tu conexión e inténtalo de nuevo."
-        onDone()
     }
 }

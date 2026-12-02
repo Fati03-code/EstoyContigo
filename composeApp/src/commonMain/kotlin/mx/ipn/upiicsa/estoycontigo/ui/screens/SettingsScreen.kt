@@ -65,6 +65,7 @@ fun SettingsScreen(
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showNotifRationale by rememberSaveable { mutableStateOf(false) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
+    var showSignOut by rememberSaveable { mutableStateOf(false) }
     var trustedName by rememberSaveable(settings.trustedContactName) { mutableStateOf(settings.trustedContactName) }
     var trustedPhone by rememberSaveable(settings.trustedContactPhone) { mutableStateOf(settings.trustedContactPhone) }
     var phoneError by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +135,7 @@ fun SettingsScreen(
             Text(s.email?.let { "Sesión: $it" } ?: "Sin cuenta: tus datos están solo en este teléfono.", style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.email == null) OutlinedButton(onClick = onAccount, enabled = s.cloudAvailable) { Text("Crear cuenta / iniciar sesión") }
-                else OutlinedButton(onClick = { vm.signOut() }) { Text("Cerrar sesión") }
+                else OutlinedButton(onClick = { showSignOut = true }) { Text("Cerrar sesión") }
             }
             TextButton(onClick = onPrivacy) { Text("Aviso de privacidad") }
             OutlinedButton(
@@ -154,6 +155,37 @@ fun SettingsScreen(
             onConfirm = { showNotifRationale = false; notifications.request() },
             onOpenSettings = { showNotifRationale = false; vm.actions.openAppSettings() },
             onDismiss = { showNotifRationale = false; pendingAction = null },
+        )
+    }
+    if (showSignOut) {
+        var wipeLocal by rememberSaveable { mutableStateOf(true) }
+        AlertDialog(
+            onDismissRequest = { showSignOut = false },
+            title = { Text("Cerrar sesión") },
+            text = {
+                Column {
+                    Text("Si otra persona usa este teléfono, borra tus registros, fotos y ajustes para que no los vea ni se guarden en su cuenta.")
+                    Row(
+                        Modifier.padding(top = 8.dp).toggleable(wipeLocal, role = Role.Checkbox) { wipeLocal = it },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(wipeLocal, null)
+                        Text("Borrar también mis datos de este teléfono")
+                    }
+                    if (wipeLocal && s.pendingCount > 0) {
+                        Text(
+                            "Intentaremos respaldar ${s.pendingCount} registro(s) pendiente(s) antes de borrar. Si no hay internet, se perderán.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppTheme.extra.crisis,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSignOut = false; vm.signOut(wipeLocal, onDataDeleted) }) { Text("Cerrar sesión") }
+            },
+            dismissButton = { TextButton(onClick = { showSignOut = false }) { Text("Cancelar") } },
         )
     }
     if (showDelete) {
