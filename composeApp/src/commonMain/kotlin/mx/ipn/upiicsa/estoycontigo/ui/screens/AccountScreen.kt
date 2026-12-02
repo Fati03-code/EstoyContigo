@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -45,7 +46,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
@@ -74,11 +74,11 @@ fun AccountScreen(
 
     AppScreen(title = title, onBack = if (canGoBack) onBack else null) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Leono(size = 110.dp, mood = if (s.loggedIn) LeonoMood.MUY_BIEN else LeonoMood.BIEN)
+            Leono(size = 96.dp, mood = if (s.loggedIn) LeonoMood.MUY_BIEN else LeonoMood.BIEN)
             if (s.loggedIn) {
                 Text("Hola, ${s.userName.firstName()}", style = MaterialTheme.typography.headlineSmall)
                 Text(
@@ -86,29 +86,21 @@ fun AccountScreen(
                         ?: "Tu cuenta y tus registros se guardan solo en este teléfono.",
                     style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 )
-                Text("Puedes cerrar sesión desde Ajustes.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Continuar") }
                 return@Column
             }
             Text(
-                if (s.isSignUp) "Soy Leono. Crea tu cuenta para que tu diario quede protegido y pueda saludarte por tu nombre."
-                else "Soy Leono. Inicia sesión para continuar.",
+                if (s.isSignUp) "Crea tu cuenta para que tu diario quede protegido y pueda saludarte por tu nombre."
+                else "Inicia sesión para continuar.",
                 style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (!s.cloudAvailable) {
-                InfoCard(container = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("En esta versión la cuenta se guarda solo en este teléfono. La sesión permanece abierta hasta que la cierres.",
-                        style = MaterialTheme.typography.bodyMedium)
-                }
-            }
             if (s.isSignUp) {
                 OutlinedTextField(
                     value = s.name, onValueChange = vm::onName,
                     label = { Text("Nombre") }, singleLine = true,
                     isError = s.nameError != null,
-                    supportingText = { Text(s.nameError ?: "Así te saludará Leono") },
+                    supportingText = s.nameError?.let { { Text(it) } },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
                 )

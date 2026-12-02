@@ -28,6 +28,9 @@ data class RefreshResponse(
 data class PasswordResetRequest(val email: String, val requestType: String = "PASSWORD_RESET")
 
 @Serializable
+data class VerifyEmailRequest(val idToken: String, val requestType: String = "VERIFY_EMAIL")
+
+@Serializable
 data class IdTokenRequest(val idToken: String)
 
 @Serializable

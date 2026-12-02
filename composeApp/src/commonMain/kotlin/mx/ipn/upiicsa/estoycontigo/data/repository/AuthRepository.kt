@@ -71,6 +71,7 @@ class AuthRepository(
             val r = api.signUp(mail, password)
             prefs.saveSession(AuthSession(r.localId, r.email ?: mail, r.idToken, r.refreshToken, expiry(r.expiresIn)))
             runCatching { api.updateDisplayName(r.idToken, cleanName) }
+            runCatching { api.sendEmailVerification(r.idToken) }
             prefs.setLoggedIn(true, cleanName)
             cleanName
         }
