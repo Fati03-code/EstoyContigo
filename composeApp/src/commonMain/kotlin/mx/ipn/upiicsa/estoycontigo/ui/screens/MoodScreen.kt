@@ -1,5 +1,9 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.semantics.stateDescription
+import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import androidx.compose.foundation.layout.Arrangement
 import mx.ipn.upiicsa.estoycontigo.ui.theme.colors
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionFace
@@ -125,6 +129,7 @@ fun MoodScreen(
 
             s.emotion?.let { emotion ->
                 ReasonSummary(emotion, s.tags, onEdit = { showReasons = true })
+                IntensitySlider(emotion, s.intensity, vm::setIntensity)
             }
 
             SectionTitle("Nota para ti (opcional)")
@@ -180,7 +185,7 @@ fun MoodScreen(
     if (showCameraRationale) {
         PermissionRationaleDialog(
             title = "Usar la cámara",
-            text = "EstoyContigo usa la cámara solo cuando tú decides tomar una foto para tu diario. La foto no se comparte con nadie.",
+            text = "Estoy Contigo usa la cámara solo cuando tú decides tomar una foto para tu diario. La foto no se comparte con nadie.",
             permanentlyDenied = cameraPermission.status == PermissionStatus.PERMANENTLY_DENIED,
             onConfirm = { showCameraRationale = false; cameraPermission.request() },
             onOpenSettings = { showCameraRationale = false; actions.openAppSettings() },
@@ -270,7 +275,7 @@ private fun ReasonSummary(emotion: Emotion, tags: Set<MoodTag>, onEdit: () -> Un
             Text("Te sientes ${emotion.label.lowercase()}", style = MaterialTheme.typography.titleMedium, color = c.onContainer)
             Text(
                 if (tags.isEmpty()) "Toca aquí para elegir por qué y ver consejos de Leono."
-                else "Por: " + tags.sortedBy { it.ordinal }.joinToString { it.label.lowercase() },
+                else "Por: " + tags.sortedBy { it.ordinal }.joinToString { it.labelFor(emotion).lowercase() },
                 style = MaterialTheme.typography.bodyMedium, color = c.onContainer,
             )
             Text("Cambiar motivo y ver consejos", style = MaterialTheme.typography.labelLarge, color = c.onContainer)
@@ -279,6 +284,32 @@ private fun ReasonSummary(emotion: Emotion, tags: Set<MoodTag>, onEdit: () -> Un
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun IntensitySlider(emotion: Emotion, value: Int, onChange: (Int) -> Unit) {
+    val c = emotion.colors(AppTheme.extra.isDark)
+    InfoCard {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Intensidad", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(Intensity.label(value), style = MaterialTheme.typography.labelLarge, color = c.onContainer)
+            }
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { onChange(kotlin.math.round(it).toInt()) },
+                valueRange = Intensity.MIN.toFloat()..Intensity.MAX.toFloat(),
+                steps = Intensity.MAX - Intensity.MIN - 1,
+                colors = SliderDefaults.colors(thumbColor = c.base, activeTrackColor = c.base),
+                modifier = Modifier.semantics { stateDescription = "Intensidad ${Intensity.label(value).lowercase()}" },
+            )
+            Row {
+                Text("Leve", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Muy intensa", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
 @Composable
 private fun ReasonSheet(
     emotion: Emotion,
@@ -302,8 +333,8 @@ private fun ReasonSheet(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MoodTag.entries.forEach { tag ->
-                    SelectableChipRow(tag.label, selected = tag in tags, onClick = { onToggle(tag) })
+                MoodTag.forEmotion(emotion).forEach { tag ->
+                    SelectableChipRow(tag.labelFor(emotion), selected = tag in tags, onClick = { onToggle(tag) })
                 }
             }
             TipsCard(emotion, CopingTips.tipsFor(emotion, tags))

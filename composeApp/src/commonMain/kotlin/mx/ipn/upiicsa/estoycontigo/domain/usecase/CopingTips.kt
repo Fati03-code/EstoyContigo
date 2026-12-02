@@ -54,6 +54,14 @@ object CopingTips {
         MoodTag.LOGRO to listOf(
             "Aunque el día sea difícil, reconoce lo que sí lograste.",
         ),
+        MoodTag.SOLEDAD to listOf(
+            "Escríbele hoy a una persona de confianza; un mensaje corto es suficiente.",
+            "Orientación Juvenil de UPIICSA puede escucharte sin costo.",
+            "Busca un espacio con otras personas, como la biblioteca o un club de la escuela.",
+        ),
+        MoodTag.RUTINA to listOf(
+            "Agrega un detalle distinto a tu día: una canción nueva o un camino diferente.",
+        ),
         MoodTag.OTRO to listOf(
             "Nombrar lo que sientes ayuda a regularlo: escríbelo en tu nota.",
             "Haz una pausa de respiración de 1 minuto en Micro-pausas.",
@@ -68,6 +76,11 @@ object CopingTips {
         MoodTag.FAMILIA to "Guarda este momento en tu diario para recordarlo en días difíciles.",
         MoodTag.SUENO to "Dormir bien se nota: intenta repetir la misma hora hoy.",
         MoodTag.LOGRO to "Reconoce tu esfuerzo: escribe en tu nota qué hiciste para lograrlo.",
+        MoodTag.CLASES to "Aprovecha la calma para repasar un tema que te cueste.",
+        MoodTag.DESCANSO to "Mantén la misma hora para dormir; tu cuerpo lo agradece.",
+        MoodTag.EJERCICIO to "Moverte ayuda a regular el estrés; intenta repetirlo esta semana.",
+        MoodTag.TIEMPO_LIBRE to "Agenda otro rato para ti esta semana, aunque sean 15 minutos.",
+        MoodTag.RUTINA to "La rutina también da estabilidad; nota algo pequeño que disfrutes hoy.",
     )
 
     private val generalPositive = listOf(
@@ -98,5 +111,11 @@ object CopingTips {
         }
         val limited = tips.distinct().take(5)
         return if (emotion == Emotion.MUY_MAL) listOf(CRISIS_TIP) + limited else limited
+    }
+
+    /** Tips de Leono para el día: combina los consejos de todos los registros de hoy, con el de crisis primero si aplica. */
+    fun tipsForDay(entries: List<Pair<Emotion, Set<MoodTag>>>, limit: Int = 3): List<String> {
+        val all = entries.flatMap { (e, tags) -> tipsFor(e, tags) }.distinct()
+        return (all.filter { it == CRISIS_TIP } + all.filter { it != CRISIS_TIP }).take(limit)
     }
 }

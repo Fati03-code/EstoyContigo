@@ -1,5 +1,7 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
+import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +26,7 @@ import mx.ipn.upiicsa.estoycontigo.platform.PhotoStorage
 
 data class MoodUiState(
     val emotion: Emotion? = null,
+    val intensity: Int = 3,
     val note: String = "",
     val tags: Set<MoodTag> = emptySet(),
     val photoPath: String? = null,
@@ -42,11 +45,14 @@ class MoodViewModel(
     private val handle: SavedStateHandle,
     private val repository: MoodRepository,
     private val photos: PhotoStorage,
+    private val prefs: PreferencesStore,
+    private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         MoodUiState(
             emotion = handle.get<String>(K_EMOTION)?.let(Emotion::fromKey),
+            intensity = handle.get<Int>(K_INTENSITY) ?: 3,
             note = handle.get<String>(K_NOTE) ?: "",
             tags = MoodTag.parse(handle.get<String>(K_TAGS) ?: ""),
             photoPath = handle.get<String>(K_PHOTO),
@@ -56,7 +62,16 @@ class MoodViewModel(
 
     fun selectEmotion(e: Emotion) {
         handle[K_EMOTION] = e.name
-        _state.update { it.copy(emotion = e, errors = it.errors - MoodValidator.FIELD_EMOTION) }
+        // Los motivos dependen del estado: se conservan solo los que también aplican al nuevo.
+        val tags = _state.value.tags.intersect(MoodTag.forEmotion(e).toSet())
+        handle[K_TAGS] = MoodTag.toCsv(tags)
+        _state.update { it.copy(emotion = e, tags = tags, errors = it.errors - MoodValidator.FIELD_EMOTION) }
+    }
+
+    fun setIntensity(value: Int) {
+        val v = value.coerceIn(Intensity.MIN, Intensity.MAX)
+        handle[K_INTENSITY] = v
+        _state.update { it.copy(intensity = v) }
     }
 
     fun setNote(v: String) {
@@ -89,7 +104,7 @@ class MoodViewModel(
     fun save() {
         val s = _state.value
         if (s.isSaving) return
-        val draft = MoodDraft(s.emotion, s.emotion?.intensity ?: Intensity.MIN, s.note, s.tags, s.photoPath)
+        val draft = MoodDraft(s.emotion, s.intensity, s.note, s.tags, s.photoPath)
         val validation = MoodValidator.validate(draft)
         if (validation is ValidationResult.Invalid) {
             _state.update { it.copy(errors = validation.errors) }
@@ -100,7 +115,10 @@ class MoodViewModel(
             val recent = repository.recent(5)
             repository.save(draft).onSuccess { entry ->
                 val risk = RiskDetector.evaluate(entry.note, listOf(entry) + recent)
-                listOf(K_EMOTION, K_NOTE, K_TAGS, K_PHOTO).forEach { handle.remove<Any>(it) }
+                prefs.currentSettings().takeIf { it.missingReminderEnabled }?.let {
+                    reminders.refreshMissingEntry(it.missingReminderHour, it.missingReminderMinute, registeredToday = true)
+                }
+                listOf(K_EMOTION, K_INTENSITY, K_NOTE, K_TAGS, K_PHOTO).forEach { handle.remove<Any>(it) }
                 _state.update {
                     MoodUiState(saved = SavedOutcome(risk, InterventionCatalog.recommendedFor(entry.emotion), entry.emotion, CopingTips.tipsFor(entry.emotion, entry.tags)))
                 }
@@ -114,6 +132,7 @@ class MoodViewModel(
 
     private companion object {
         const val K_EMOTION = "emotion"
+        const val K_INTENSITY = "intensity"
         const val K_NOTE = "note"
         const val K_TAGS = "tags"
         const val K_PHOTO = "photo"
