@@ -53,6 +53,10 @@ class SettingsViewModel(
     val message: StateFlow<String?> = _message.asStateFlow()
     fun clearMessage() { _message.value = null }
 
+    /** Mientras se borra, la pantalla queda bloqueada para que no se creen registros que luego se eliminarían. */
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
     fun setReminder(enabled: Boolean, hour: Int = state.value.settings.reminderHour, minute: Int = state.value.settings.reminderMinute) {
         viewModelScope.launch {
             prefs.setReminder(enabled, hour, minute)
@@ -87,12 +91,21 @@ class SettingsViewModel(
             onSignedOut()
             return@launch
         }
+        _busy.value = true
+        try {
+            signOutAndWipe(onWiped)
+        } finally {
+            _busy.value = false
+        }
+    }
+
+    private suspend fun signOutAndWipe(onWiped: () -> Unit) {
         if (auth.isCloudAvailable) runCatching { sync.syncPending() }
         val pending = moods.pendingCount.first()
         if (auth.isCloudAvailable && pending > 0) {
             _message.value = "No se pudieron respaldar $pending cambio(s). Conéctate a internet y vuelve a intentarlo, " +
                 "o usa \"Borrar mis datos\" si no necesitas la copia."
-            return@launch
+            return
         }
         auth.signOut()
         wipeLocalData()
@@ -102,6 +115,15 @@ class SettingsViewModel(
 
     /** Derecho de cancelación: borra registros, fotos y preferencias (y la cuenta en la nube si se pide). */
     fun deleteAllData(includeCloud: Boolean, onDone: () -> Unit) = viewModelScope.launch(NonCancellable) {
+        _busy.value = true
+        try {
+            deleteAll(includeCloud, onDone)
+        } finally {
+            _busy.value = false
+        }
+    }
+
+    private suspend fun deleteAll(includeCloud: Boolean, onDone: () -> Unit) {
         var cloudOk = true
         if (includeCloud && auth.isCloudAvailable) {
             cloudOk = runCatching { sync.deleteAllRemote() }.getOrDefault(false)

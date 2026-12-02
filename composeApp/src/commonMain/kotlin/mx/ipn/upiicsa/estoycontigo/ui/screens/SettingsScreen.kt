@@ -14,6 +14,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +64,7 @@ fun SettingsScreen(
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val settings = s.settings
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -158,6 +162,20 @@ fun SettingsScreen(
             onConfirm = { showNotifRationale = false; notifications.request() },
             onOpenSettings = { showNotifRationale = false; vm.actions.openAppSettings() },
             onDismiss = { showNotifRationale = false; pendingAction = null },
+        )
+    }
+    if (busy) {
+        AlertDialog(
+            onDismissRequest = {},
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+            title = { Text("Procesando tu solicitud") },
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    Text("Espera un momento; no cierres la app.")
+                }
+            },
+            confirmButton = {},
         )
     }
     if (showSignOut) {
