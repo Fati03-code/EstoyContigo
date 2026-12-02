@@ -2,6 +2,7 @@ package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -76,8 +77,9 @@ class SettingsViewModel(
         return true
     }
 
+    // NonCancellable: salir de Ajustes no debe dejar el cierre o el borrado a medias.
     /** En un teléfono compartido, [wipeLocal] evita que la siguiente cuenta vea o respalde este diario. */
-    fun signOut(wipeLocal: Boolean, onWiped: () -> Unit) = viewModelScope.launch {
+    fun signOut(wipeLocal: Boolean, onWiped: () -> Unit) = viewModelScope.launch(NonCancellable) {
         if (!wipeLocal) {
             auth.signOut()
             _message.value = "Sesión cerrada. Tus registros siguen en este teléfono."
@@ -97,7 +99,7 @@ class SettingsViewModel(
     }
 
     /** Derecho de cancelación: borra registros, fotos y preferencias (y la cuenta en la nube si se pide). */
-    fun deleteAllData(includeCloud: Boolean, onDone: () -> Unit) = viewModelScope.launch {
+    fun deleteAllData(includeCloud: Boolean, onDone: () -> Unit) = viewModelScope.launch(NonCancellable) {
         var cloudOk = true
         if (includeCloud && auth.isCloudAvailable) {
             cloudOk = runCatching { sync.deleteAllRemote() }.getOrDefault(false)
