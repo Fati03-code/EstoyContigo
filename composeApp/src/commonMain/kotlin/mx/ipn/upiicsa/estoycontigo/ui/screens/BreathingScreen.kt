@@ -73,7 +73,7 @@ fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: Breat
                     drawCircle(container.copy(alpha = 0.5f), radius = size.minDimension / 2 * scale)
                     drawCircle(container, radius = size.minDimension / 2 * scale * 0.8f)
                 }
-                Leono(size = 130.dp, mood = if (s.status == PlayerStatus.DONE) LeonoMood.HAPPY else LeonoMood.CALM, breathScale = 0.9f + scale * 0.12f)
+                Leono(size = 130.dp, mood = if (s.status == PlayerStatus.DONE) LeonoMood.MUY_BIEN else LeonoMood.BIEN, breathScale = 0.9f + scale * 0.12f)
             }
 
             Text(

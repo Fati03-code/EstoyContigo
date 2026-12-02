@@ -64,7 +64,7 @@ fun AboutScreen(onBack: () -> Unit, onCrisis: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Leono(size = 120.dp, mood = LeonoMood.HAPPY)
+            Leono(size = 120.dp, mood = LeonoMood.MUY_BIEN)
             Text("EstoyContigo 1.0", style = MaterialTheme.typography.headlineSmall)
             Text("Acompañamiento emocional para estudiantes de UPIICSA-IPN.", style = MaterialTheme.typography.bodyMedium)
             InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {

@@ -82,7 +82,7 @@ fun HistoryScreen(
             if (s.isLoaded && s.groups.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Leono(size = 140.dp, mood = LeonoMood.CURIOUS)
+                        Leono(size = 140.dp, mood = LeonoMood.NEUTRAL)
                         Spacer(Modifier.height(12.dp))
                         Text("Tu diario está vacío", style = MaterialTheme.typography.titleLarge)
                         Text("Tu primer registro toma menos de un minuto.", textAlign = TextAlign.Center,

@@ -48,17 +48,17 @@ private val pages = listOf(
     Page(
         "Hola, soy Leono",
         "Te acompaño en los días buenos y en los pesados: exámenes, entregas, el trayecto largo, el dinero o lo que estés viviendo.",
-        LeonoMood.HAPPY,
+        LeonoMood.MUY_BIEN,
     ),
     Page(
         "Pausas de 1 a 3 minutos",
         "Respiraciones y ejercicios cortos que puedes hacer entre clases o en el metro, sin que nadie lo note. Sin presión, a tu ritmo.",
-        LeonoMood.CALM,
+        LeonoMood.BIEN,
     ),
     Page(
         "Tu diario, solo tuyo",
         "Registra cómo te sientes en segundos. Todo se guarda primero en tu teléfono y funciona sin internet. Si quieres, puedes respaldarlo en tu cuenta.",
-        LeonoMood.CURIOUS,
+        LeonoMood.NEUTRAL,
     ),
 )
 
@@ -98,7 +98,7 @@ fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingV
             Button(onClick = { page++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siguiente") }
             if (page > 0) TextButton(onClick = { page-- }) { Text("Atrás") }
         } else {
-            Leono(size = 120.dp, mood = LeonoMood.CARING)
+            Leono(size = 120.dp, mood = LeonoMood.BIEN)
             Spacer(Modifier.height(16.dp))
             Text("Antes de empezar", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(16.dp))

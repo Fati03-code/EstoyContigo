@@ -58,7 +58,7 @@ fun AccountScreen(canGoBack: Boolean, onBack: () -> Unit, onDone: () -> Unit, vm
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Leono(size = 110.dp, mood = LeonoMood.CURIOUS)
+            Leono(size = 110.dp, mood = LeonoMood.NEUTRAL)
             if (s.signedInEmail != null) {
                 Text("Sesión iniciada", style = MaterialTheme.typography.headlineSmall)
                 Text("Tus registros se respaldan de forma privada en la cuenta ${s.signedInEmail}.",

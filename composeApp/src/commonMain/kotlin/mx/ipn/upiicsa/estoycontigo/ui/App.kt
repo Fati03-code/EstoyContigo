@@ -101,7 +101,7 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
             if (settings == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Leono(size = 120.dp, mood = LeonoMood.CALM)
+                        Leono(size = 120.dp, mood = LeonoMood.BIEN)
                         Spacer(Modifier.height(16.dp))
                         CircularProgressIndicator()
                     }
@@ -169,7 +169,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
             ModalDrawerSheet {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Leono(size = 88.dp, mood = LeonoMood.HAPPY)
+                        Leono(size = 88.dp, mood = LeonoMood.MUY_BIEN)
                         Text("EstoyContigo", style = MaterialTheme.typography.titleLarge)
                         Text("Acompañamiento emocional · UPIICSA", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)

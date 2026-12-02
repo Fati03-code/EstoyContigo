@@ -107,7 +107,7 @@ fun MoodScreen(
                 Text("Elige cómo te sientes con Leono. Todas las respuestas son válidas.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Emotion.entries.chunked(2).forEach { row ->
+            Emotion.entries.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { e ->
                         EmotionCard(
@@ -204,7 +204,7 @@ private fun SavedView(
         ) {
             when (saved.risk) {
                 RiskLevel.POSSIBLE_CRISIS -> {
-                    Leono(size = 120.dp, mood = LeonoMood.CARING)
+                    Leono(size = 120.dp, mood = LeonoMood.BIEN)
                     InfoCard(container = AppTheme.extra.crisis.copy(alpha = 0.12f)) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Gracias por confiarlo. No estás sola ni solo.", style = MaterialTheme.typography.titleLarge)
@@ -223,7 +223,7 @@ private fun SavedView(
                     }
                 }
                 RiskLevel.SUSTAINED_DISTRESS -> {
-                    Leono(size = 120.dp, mood = LeonoMood.CARING)
+                    Leono(size = 120.dp, mood = LeonoMood.BIEN)
                     Text("Han sido días difíciles", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     Text(
                         "Notamos varios registros pesados seguidos. Pedir apoyo es una muestra de fuerza: " +
@@ -237,10 +237,15 @@ private fun SavedView(
                 }
                 RiskLevel.NONE -> {
                     Leono(size = 140.dp, mood = saved.emotion.toLeonoMood())
-                    Text(if (saved.emotion.isDifficult) "Gracias por darte este momento" else "¡Qué bueno!",
+                    Text(when {
+                        saved.emotion.isDifficult -> "Gracias por darte este momento"
+                        saved.emotion == Emotion.NEUTRAL -> "Gracias por registrarlo"
+                        else -> "¡Qué bueno!"
+                    },
                         style = MaterialTheme.typography.headlineSmall)
                     Text(
                         if (saved.emotion.isDifficult) "Nombrar lo que sientes ya ayuda a regularlo. ¿Te late una pausa corta?"
+                        else if (saved.emotion == Emotion.NEUTRAL) "Registrar también los días normales te ayuda a ver tus patrones."
                         else "Guardar los momentos buenos también ayuda en los días difíciles.",
                         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     )
@@ -316,7 +321,11 @@ private fun TipsCard(emotion: Emotion, tips: List<String>) {
     val c = emotion.colors(AppTheme.extra.isDark)
     InfoCard(container = c.container, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(if (emotion.isDifficult) "Consejos de Leono para ahora" else "Para cuidar este buen momento",
+            Text(when {
+                emotion.isDifficult -> "Consejos de Leono para ahora"
+                emotion == Emotion.NEUTRAL -> "Ideas de Leono para tu día"
+                else -> "Para cuidar este buen momento"
+            },
                 style = MaterialTheme.typography.titleMedium, color = c.onContainer)
             tips.forEach { tip -> Text("• $tip", style = MaterialTheme.typography.bodyMedium, color = c.onContainer) }
         }

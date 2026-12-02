@@ -39,7 +39,7 @@ fun InterventionsScreen(onMenu: () -> Unit, onSos: () -> Unit, onOpen: (String) 
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Leono(size = 80.dp, mood = LeonoMood.CALM)
+                    Leono(size = 80.dp, mood = LeonoMood.BIEN)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Ejercicios de 1 a 3 minutos para hacer entre clases, en la fila o en el transporte. " +

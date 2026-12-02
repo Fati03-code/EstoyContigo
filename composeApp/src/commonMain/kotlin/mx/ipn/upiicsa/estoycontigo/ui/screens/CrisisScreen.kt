@@ -51,7 +51,7 @@ fun CrisisScreen(onBack: () -> Unit, onDirectory: () -> Unit, onBreathing: () ->
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Leono(size = 76.dp, mood = LeonoMood.CARING)
+                Leono(size = 76.dp, mood = LeonoMood.BIEN)
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text("Estoy contigo", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
