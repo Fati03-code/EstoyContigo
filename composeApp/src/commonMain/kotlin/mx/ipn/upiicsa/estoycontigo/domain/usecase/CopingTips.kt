@@ -80,12 +80,19 @@ object CopingTips {
         "Una micro-pausa de 1 minuto puede bajar la tensión.",
     )
 
+    private val generalNeutral = listOf(
+        "Un día normal también cuenta: toma agua y estira la espalda 30 segundos.",
+        "Piensa en algo pequeño que podrías disfrutar hoy, como una canción o un café.",
+    )
+
     const val CRISIS_TIP = "Si sientes que no puedes más, toca SOS: hay personas disponibles las 24 horas."
 
     fun tipsFor(emotion: Emotion, tags: Set<MoodTag>): List<String> {
         val ordered = tags.sortedBy { it.ordinal }
         val tips = if (emotion.isDifficult) {
             ordered.flatMap { difficult[it].orEmpty() }.ifEmpty { generalDifficult }
+        } else if (emotion == Emotion.NEUTRAL) {
+            ordered.flatMap { positive[it]?.let(::listOf) ?: difficult[it].orEmpty().take(2) }.ifEmpty { generalNeutral }
         } else {
             ordered.mapNotNull { positive[it] }.ifEmpty { generalPositive }
         }

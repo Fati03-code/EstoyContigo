@@ -114,6 +114,7 @@ object InterventionCatalog {
     fun recommendedFor(emotion: Emotion?): Intervention = when (emotion) {
         Emotion.MUY_MAL -> sigh
         Emotion.MAL -> fourSevenEight
+        Emotion.NEUTRAL -> box
         Emotion.BIEN, Emotion.MUY_BIEN -> coherent
         null -> coherent
     }

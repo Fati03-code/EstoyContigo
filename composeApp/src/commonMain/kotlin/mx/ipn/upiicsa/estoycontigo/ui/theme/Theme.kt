@@ -44,6 +44,8 @@ fun Emotion.colors(dark: Boolean): EmotionColors = when (this) {
     else EmotionColors(Color(0xFFFFB300), Color(0xFFFFF0C2), Color(0xFF5C3D00))
     Emotion.BIEN -> if (dark) EmotionColors(Color(0xFF5BE08F), Color(0xFF0F4228), Color(0xFFC8F7DA))
     else EmotionColors(Color(0xFF22B460), Color(0xFFD3F8E2), Color(0xFF0B4D2A))
+    Emotion.NEUTRAL -> if (dark) EmotionColors(Color(0xFF4DD9EC), Color(0xFF00363F), Color(0xFFC9F4FB))
+    else EmotionColors(Color(0xFF00B8D4), Color(0xFFD4F7FD), Color(0xFF004B57))
     Emotion.MAL -> if (dark) EmotionColors(Color(0xFF7DB2FF), Color(0xFF113161), Color(0xFFD6E6FF))
     else EmotionColors(Color(0xFF2F7BF5), Color(0xFFDCE9FF), Color(0xFF0B3270))
     Emotion.MUY_MAL -> if (dark) EmotionColors(Color(0xFFC79BFF), Color(0xFF3B1763), Color(0xFFEEDDFF))
