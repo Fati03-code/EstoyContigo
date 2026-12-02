@@ -28,4 +28,11 @@ class MappersTest {
     @Test fun unknownEmotionFallsBackToBien() {
         assertEquals(Emotion.BIEN, MoodEntryEntity(emotion = "DESCONOCIDA").toDomain().emotion)
     }
+
+    @Test fun legacyEmotionTakesIntensityOfItsNewState() {
+        val e = MoodEntryEntity(emotion = "ANSIEDAD", intensity = 2, note = "")
+        val d = e.toDomain()
+        assertEquals(Emotion.MAL, d.emotion)
+        assertEquals(Emotion.MAL.intensity, d.intensity)
+    }
 }

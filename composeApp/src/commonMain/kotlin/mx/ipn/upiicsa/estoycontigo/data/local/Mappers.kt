@@ -9,9 +9,15 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.ServiceCategory
 import mx.ipn.upiicsa.estoycontigo.domain.model.SupportService
 import mx.ipn.upiicsa.estoycontigo.domain.model.SyncState
 
-fun MoodEntryEntity.toDomain(): MoodEntry = MoodEntry(
+fun MoodEntryEntity.toDomain(): MoodEntry {
+    val mapped = Emotion.fromKey(emotion) ?: Emotion.BIEN
+    val isLegacy = Emotion.entries.none { it.name == emotion }
+    return toDomain(mapped, if (isLegacy) mapped.intensity else intensity)
+}
+
+private fun MoodEntryEntity.toDomain(mapped: Emotion, intensity: Int): MoodEntry = MoodEntry(
     id = id,
-    emotion = Emotion.fromKey(emotion) ?: Emotion.BIEN,
+    emotion = mapped,
     intensity = intensity,
     note = note,
     tags = MoodTag.parse(tags),
