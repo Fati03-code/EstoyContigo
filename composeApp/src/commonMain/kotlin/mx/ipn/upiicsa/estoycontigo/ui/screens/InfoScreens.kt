@@ -24,7 +24,7 @@ import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
 
 /** Resumen del aviso de privacidad; el texto completo está en docs/PRIVACIDAD.md. */
 private val privacySections = listOf(
-    "Responsable" to "EstoyContigo es un proyecto académico de estudiantes de UPIICSA-IPN para la materia Programación de Dispositivos Móviles. Contacto: el correo indicado en la ficha de la tienda o en el repositorio del proyecto.",
+    "Responsable" to "Estoy Contigo es un proyecto académico de estudiantes de UPIICSA-IPN para la materia Programación de Dispositivos Móviles. Contacto: el correo indicado en la ficha de la tienda o en el repositorio del proyecto.",
     "Qué datos tratamos" to "• Registros de ánimo: emoción, intensidad, motivos, nota y foto opcional (datos personales sensibles según la LFPDPPP).\n• Nombre, correo y contraseña de tu cuenta, necesarios para iniciar sesión y para que Leono te salude. Si la nube está activa, la contraseña la gestiona Firebase Authentication; si no, se guarda solo en tu teléfono como hash con sal y nunca en texto claro.\n• Preferencias: horario de recordatorio, tema, contacto de confianza (solo en tu teléfono).\n• Ubicación aproximada: solo en el momento, para ordenar el directorio; no se guarda ni se envía.",
     "Para qué" to "Únicamente para mostrarte tu diario, recomendarte micro-pausas y respaldar tus datos si lo pides. No usamos tus datos para publicidad, perfiles comerciales ni los vendemos o compartimos con terceros.",
     "Dónde se guardan" to "Primero en tu teléfono (base de datos local privada de la app, excluida de respaldos del sistema). Si creas cuenta, en Google Firebase (Firestore y Storage) con cifrado en tránsito (HTTPS) y en reposo; las reglas de seguridad permiten que solo tu cuenta lea o escriba tus registros.",
@@ -65,13 +65,13 @@ fun AboutScreen(onBack: () -> Unit, onCrisis: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Leono(size = 120.dp, mood = LeonoMood.MUY_BIEN)
-            Text("EstoyContigo 1.4", style = MaterialTheme.typography.headlineSmall)
+            Text("Estoy Contigo 1.6", style = MaterialTheme.typography.headlineSmall)
             Text("Acompañamiento emocional para estudiantes de UPIICSA-IPN.", style = MaterialTheme.typography.bodyMedium)
             InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Aviso importante", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "EstoyContigo es una herramienta de autocuidado y acompañamiento. No ofrece diagnóstico, tratamiento ni " +
+                        "Estoy Contigo es una herramienta de autocuidado y acompañamiento. No ofrece diagnóstico, tratamiento ni " +
                             "terapia, y no sustituye la atención de profesionales de la salud mental. La detección de frases de riesgo " +
                             "es orientativa y puede fallar: si estás en riesgo, busca ayuda humana de inmediato.",
                         style = MaterialTheme.typography.bodyMedium,

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es-MX</string>
 	<key>CFBundleDisplayName</key>
-	<string>EstoyContigo</string>
+	<string>Estoy Contigo</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para tomar una foto opcional para tu diario. La foto se guarda de forma privada en tu teléfono.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

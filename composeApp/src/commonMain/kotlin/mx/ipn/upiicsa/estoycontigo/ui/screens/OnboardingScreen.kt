@@ -76,7 +76,7 @@ private val pages = listOf(
         "Es una herramienta de acompañamiento y autocuidado; no diagnostica ni da tratamiento. " +
             "Si estás en peligro, llama al 911 o a la Línea de la Vida 800 911 2000 (24 h, gratuita).",
         Art.HEAD_CALM,
-        highlight = "EstoyContigo no sustituye la atención profesional",
+        highlight = "Estoy Contigo no sustituye la atención profesional",
     ),
 )
 
@@ -147,7 +147,7 @@ fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingV
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ConsentRow("Entiendo que EstoyContigo no sustituye la atención profesional.", acceptedCare) { acceptedCare = it }
+            ConsentRow("Entiendo que Estoy Contigo no sustituye la atención profesional.", acceptedCare) { acceptedCare = it }
             ConsentRow("Acepto el aviso de privacidad.", acceptedPrivacy) { acceptedPrivacy = it }
         }
         Spacer(Modifier.height(24.dp))

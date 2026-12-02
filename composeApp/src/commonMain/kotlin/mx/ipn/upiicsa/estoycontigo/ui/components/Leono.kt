@@ -61,7 +61,7 @@ fun Leono(
     mood: LeonoMood = LeonoMood.BIEN,
     breathScale: Float? = null,
     animated: Boolean = true,
-    description: String? = "Leono, el gato de EstoyContigo",
+    description: String? = "Leono, el gato de Estoy Contigo",
 ) {
     val transition = rememberInfiniteTransition(label = "leono")
     val idleBreath by transition.animateFloat(
@@ -124,10 +124,12 @@ fun LeonoBody(
     height: Dp,
     script: LeonoScript,
     modifier: Modifier = Modifier,
-    description: String? = "Leono, el gato de EstoyContigo",
+    description: String? = "Leono, el gato de Estoy Contigo",
+    /** Cambiar este valor repite la animación (por ejemplo, al tocar a Leono). */
+    playKey: Int = 0,
 ) {
     var pose by remember { mutableStateOf(LeonoPose.SIT) }
-    LaunchedEffect(script) {
+    LaunchedEffect(script, playKey) {
         do {
             script.steps.forEach { (p, ms) -> pose = p; delay(ms) }
             pose = LeonoPose.SIT

@@ -25,6 +25,13 @@ object Dates {
         }
     }
 
+    private val longDays = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    val monthNames = listOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+    /** "Miércoles 2 de diciembre de 2026" */
+    fun longDate(date: LocalDate = today()): String =
+        "${longDays[date.dayOfWeek.ordinal].replaceFirstChar { it.uppercase() }} ${date.day} de ${monthNames[date.month.ordinal]} de ${date.year}"
+
     fun shortDay(date: LocalDate): String = days[date.dayOfWeek.ordinal].replaceFirstChar { it.uppercase() }
 
     fun time(millis: Long): String {

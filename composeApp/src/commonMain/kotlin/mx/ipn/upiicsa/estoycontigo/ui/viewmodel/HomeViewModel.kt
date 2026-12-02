@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.CopingTips
+import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
+import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,14 +30,31 @@ data class HomeUiState(
     val examMode: Boolean = false,
     val totalEntries: Int = 0,
     val userName: String = "",
+    val todayTips: List<String> = emptyList(),
+    val showNotificationPrompt: Boolean = false,
 )
 
-class HomeViewModel(moods: MoodRepository, prefs: PreferencesStore) : ViewModel() {
+class HomeViewModel(
+    moods: MoodRepository,
+    private val prefs: PreferencesStore,
+    private val reminders: ReminderScheduler,
+) : ViewModel() {
+
+    init {
+        viewModelScope.launch {
+            val s = prefs.currentSettings()
+            if (s.missingReminderEnabled) {
+                val registeredToday = moods.recent(1).firstOrNull()?.let { Dates.localDate(it.createdAt) == Dates.today() } == true
+                reminders.refreshMissingEntry(s.missingReminderHour, s.missingReminderMinute, registeredToday)
+            }
+        }
+    }
 
     val state: StateFlow<HomeUiState> = combine(moods.entries, prefs.settings) { entries, settings ->
         val today = Dates.today()
         val byDay = entries.groupBy { Dates.localDate(it.createdAt) }
-        val todayEntry = byDay[today]?.firstOrNull()
+        val todayEntries = byDay[today].orEmpty()
+        val todayEntry = todayEntries.firstOrNull()
         HomeUiState(
             todayEntry = todayEntry,
             week = Dates.lastDays(7).map { d -> DaySummary(d, byDay[d]?.firstOrNull()?.emotion) },
@@ -44,8 +64,20 @@ class HomeViewModel(moods: MoodRepository, prefs: PreferencesStore) : ViewModel(
             examMode = settings.examMode,
             totalEntries = entries.size,
             userName = settings.userName,
+            todayTips = CopingTips.tipsForDay(todayEntries.map { it.emotion to it.tags }),
+            showNotificationPrompt = !settings.notificationPromptShown && !settings.missingReminderEnabled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    /** Respuesta a la invitación de Inicio para recibir el aviso cuando falta el registro del día. */
+    fun answerNotificationPrompt(accept: Boolean) = viewModelScope.launch {
+        prefs.setNotificationPromptShown()
+        if (accept) {
+            val s = prefs.currentSettings()
+            prefs.setMissingReminder(true, s.missingReminderHour, s.missingReminderMinute)
+            reminders.scheduleMissingEntry(s.missingReminderHour, s.missingReminderMinute)
+        }
+    }
 
     private fun streak(days: Set<LocalDate>, today: LocalDate): Int {
         val ordered = Dates.lastDays(60).reversed()

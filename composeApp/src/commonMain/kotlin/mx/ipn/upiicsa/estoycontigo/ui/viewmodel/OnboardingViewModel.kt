@@ -125,6 +125,7 @@ class AuthViewModel(
     fun resetLocalAccount(onDone: () -> Unit) = viewModelScope.launch(NonCancellable) {
         syncScheduler.cancelAll()
         reminders.cancelDaily()
+        reminders.cancelMissingEntry()
         reminders.setExamMode(false)
         moods.deleteAllLocal()
         prefs.clearAll()
