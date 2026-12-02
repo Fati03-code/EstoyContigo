@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.ui.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,9 +8,15 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -17,10 +24,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import estoycontigo.composeapp.generated.resources.Res
 import estoycontigo.composeapp.generated.resources.leono_bien
+import estoycontigo.composeapp.generated.resources.leono_body_lick
+import estoycontigo.composeapp.generated.resources.leono_body_scratch
+import estoycontigo.composeapp.generated.resources.leono_body_sit
+import estoycontigo.composeapp.generated.resources.leono_body_wink
 import estoycontigo.composeapp.generated.resources.leono_mal
 import estoycontigo.composeapp.generated.resources.leono_muy_bien
 import estoycontigo.composeapp.generated.resources.leono_muy_mal
 import estoycontigo.composeapp.generated.resources.leono_neutral
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.DrawableResource
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
 import org.jetbrains.compose.resources.painterResource
@@ -85,4 +97,59 @@ fun Leono(
             transformOrigin = TransformOrigin(0.5f, 0.9f)
         },
     )
+}
+
+/** Poses de Leono de cuerpo completo (sentado); se alternan con un fundido para animarlo. */
+enum class LeonoPose(val drawable: DrawableResource) {
+    SIT(Res.drawable.leono_body_sit),
+    LICK(Res.drawable.leono_body_lick),
+    SCRATCH(Res.drawable.leono_body_scratch),
+    WINK(Res.drawable.leono_body_wink),
+}
+
+/** Secuencias de poses: cada paso es (pose, duración en ms). Todas terminan con Leono sentado. */
+enum class LeonoScript(val steps: List<Pair<LeonoPose, Long>>, val loopPauseMs: Long?) {
+    /** Se lame la patita y vuelve a sentarse; se repite tras una pausa. */
+    LICK_PAW(listOf(LeonoPose.SIT to 900L, LeonoPose.LICK to 1600L), loopPauseMs = 4000L),
+    /** Se lame la patita y, 3 segundos después, se rasca una oreja. Queda sentado. */
+    WELCOME(listOf(LeonoPose.SIT to 700L, LeonoPose.LICK to 1600L, LeonoPose.SIT to 3000L, LeonoPose.SCRATCH to 1600L), loopPauseMs = null),
+    /** Un solo guiño. */
+    WINK_ONCE(listOf(LeonoPose.SIT to 900L, LeonoPose.WINK to 900L), loopPauseMs = null),
+}
+
+private const val BODY_ASPECT = 0.81f
+
+@Composable
+fun LeonoBody(
+    height: Dp,
+    script: LeonoScript,
+    modifier: Modifier = Modifier,
+    description: String? = "Leono, el gato de EstoyContigo",
+) {
+    var pose by remember { mutableStateOf(LeonoPose.SIT) }
+    LaunchedEffect(script) {
+        do {
+            script.steps.forEach { (p, ms) -> pose = p; delay(ms) }
+            pose = LeonoPose.SIT
+            script.loopPauseMs?.let { delay(it) }
+        } while (script.loopPauseMs != null)
+    }
+    val breath by rememberInfiniteTransition(label = "leonoBody").animateFloat(
+        initialValue = 0.99f, targetValue = 1.01f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breath",
+    )
+    // Se cargan todas las poses desde el inicio para que el cambio no parpadee.
+    val painters = LeonoPose.entries.associateWith { painterResource(it.drawable) }
+    Crossfade(
+        targetState = pose,
+        animationSpec = tween(280),
+        label = "pose",
+        modifier = modifier.height(height).width(height * BODY_ASPECT).graphicsLayer {
+            scaleY = breath
+            transformOrigin = TransformOrigin(0.5f, 1f)
+        },
+    ) { p ->
+        Image(painter = painters.getValue(p), contentDescription = description, modifier = Modifier.size(height * BODY_ASPECT, height))
+    }
 }
