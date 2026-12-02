@@ -30,42 +30,83 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.width
+import estoycontigo.composeapp.generated.resources.Res
+import estoycontigo.composeapp.generated.resources.leono_privacidad
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.unit.dp
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.Leono
 import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoMood
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoBody
+import mx.ipn.upiicsa.estoycontigo.ui.components.LeonoScript
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.OnboardingViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-private data class Page(val title: String, val body: String, val mood: LeonoMood)
+private enum class Art { BODY_LICK, HEAD, PADLOCK, HEAD_CALM }
+
+private data class Page(val title: String, val body: String, val art: Art, val highlight: String? = null)
 
 private val pages = listOf(
     Page(
         "Hola, soy Leono",
         "Te acompaño en los días buenos y en los difíciles: exámenes, entregas, el trayecto largo, el dinero o lo que estés viviendo.",
-        LeonoMood.MUY_BIEN,
+        Art.BODY_LICK,
     ),
     Page(
         "Pausas de 1 a 3 minutos",
-        "Respiraciones y ejercicios cortos que puedes hacer entre clases o en el metro, sin que nadie lo note. Sin presión, a tu ritmo.",
-        LeonoMood.BIEN,
+        "Puedo apoyarte con respiraciones y pausas breves. Puedes hacerlas entre clases o en el metro, a tu ritmo.",
+        Art.HEAD,
     ),
     Page(
         "Tu diario, solo tuyo",
         "Registra cómo te sientes en segundos. Todo se guarda primero en tu teléfono y funciona sin internet. Si quieres, puedes respaldarlo en tu cuenta.",
-        LeonoMood.NEUTRAL,
+        Art.PADLOCK,
+    ),
+    Page(
+        "Antes de empezar",
+        "Es una herramienta de acompañamiento y autocuidado; no diagnostica ni da tratamiento. " +
+            "Si estás en peligro, llama al 911 o a la Línea de la Vida 800 911 2000 (24 h, gratuita).",
+        Art.HEAD_CALM,
+        highlight = "EstoyContigo no sustituye la atención profesional",
     ),
 )
 
 @Composable
+private fun PageArt(art: Art) {
+    when (art) {
+        Art.BODY_LICK -> LeonoBody(height = 220.dp, script = LeonoScript.LICK_PAW)
+        Art.HEAD -> Leono(size = 180.dp, mood = LeonoMood.BIEN)
+        Art.PADLOCK -> {
+            val breath by androidx.compose.animation.core.rememberInfiniteTransition(label = "lock").animateFloat(
+                initialValue = 0.97f, targetValue = 1.03f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(2200), androidx.compose.animation.core.RepeatMode.Reverse,
+                ),
+                label = "s",
+            )
+            Image(
+                painterResource(Res.drawable.leono_privacidad), contentDescription = "Leono guiña un ojo junto a un candado",
+                modifier = Modifier.width(250.dp).height(180.dp).graphicsLayer { scaleX = breath; scaleY = breath },
+            )
+        }
+        Art.HEAD_CALM -> Leono(size = 140.dp, mood = LeonoMood.NEUTRAL)
+    }
+}
+
+@Composable
 fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingViewModel = koinViewModel()) {
     var page by rememberSaveable { mutableIntStateOf(0) }
-    var accepted by rememberSaveable { mutableStateOf(false) }
+    var acceptedCare by rememberSaveable { mutableStateOf(false) }
+    var acceptedPrivacy by rememberSaveable { mutableStateOf(false) }
     val isConsent = page == pages.size
 
     Column(
@@ -78,69 +119,67 @@ fun OnboardingScreen(onFinish: () -> Unit, onCrisis: () -> Unit, vm: OnboardingV
         Spacer(Modifier.height(12.dp))
         if (!isConsent) {
             val p = pages[page]
-            Leono(size = 180.dp, mood = p.mood)
-            Spacer(Modifier.height(24.dp))
+            Box(Modifier.height(230.dp), contentAlignment = Alignment.Center) { PageArt(p.art) }
+            Spacer(Modifier.height(20.dp))
             Text(p.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(12.dp))
+            p.highlight?.let {
+                InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
+                    Text(it, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             Text(p.body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(28.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(pages.size + 1) { i ->
-                    Box(
-                        Modifier.size(if (i == page) 22.dp else 8.dp, 8.dp).clip(CircleShape)
-                            .background(if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                    )
-                }
-            }
-            Spacer(Modifier.height(28.dp))
-            Button(onClick = { page++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siguiente") }
-            if (page > 0) TextButton(onClick = { page-- }) { Text("Atrás") }
         } else {
-            Leono(size = 120.dp, mood = LeonoMood.BIEN)
+            LeonoBody(height = 200.dp, script = LeonoScript.WINK_ONCE)
             Spacer(Modifier.height(16.dp))
-            Text("Antes de empezar", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(16.dp))
-            InfoCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("EstoyContigo no sustituye la atención profesional", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Es una herramienta de acompañamiento y autocuidado. No diagnostica ni da tratamiento psicológico o médico. " +
-                            "Si estás en peligro o piensas en hacerte daño, llama al 911 o a la Línea de la Vida 800 911 2000 (24 h, gratuita).",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            Text("Tu privacidad", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(12.dp))
             InfoCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tu privacidad", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "• Tus registros se guardan en tu teléfono; la nube es opcional y solo tú puedes leer tus datos.\n" +
-                            "• La ubicación se usa solo en el momento para ordenar el directorio; no se guarda.\n" +
-                            "• No vendemos ni compartimos tu información, ni usamos publicidad.\n" +
-                            "• Puedes borrar todo cuando quieras desde Ajustes.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                Text(
+                    "• Tus registros se guardan en tu teléfono y solo tú puedes leerlos.\n" +
+                        "• La ubicación se usa solo en el momento y no se guarda.\n" +
+                        "• No vendemos ni compartimos tu información.\n" +
+                        "• Puedes borrar todo cuando quieras desde Ajustes.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .toggleable(value = accepted, role = Role.Checkbox, onValueChange = { accepted = it }),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = accepted, onCheckedChange = null)
-                Spacer(Modifier.size(8.dp))
-                Text("Entiendo que es una herramienta de apoyo y acepto el aviso de privacidad.", style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            ConsentRow("Entiendo que EstoyContigo no sustituye la atención profesional.", acceptedCare) { acceptedCare = it }
+            ConsentRow("Acepto el aviso de privacidad.", acceptedPrivacy) { acceptedPrivacy = it }
+        }
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(pages.size + 1) { i ->
+                Box(
+                    Modifier.size(if (i == page) 22.dp else 8.dp, 8.dp).clip(CircleShape)
+                        .background(if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                )
             }
-            Spacer(Modifier.height(16.dp))
+        }
+        Spacer(Modifier.height(24.dp))
+        if (!isConsent) {
+            Button(onClick = { page++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siguiente") }
+        } else {
             Button(
-                onClick = { vm.complete(onFinish) }, enabled = accepted,
+                onClick = { vm.complete(onFinish) }, enabled = acceptedCare && acceptedPrivacy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) { Text("Comenzar") }
-            TextButton(onClick = { page-- }) { Text("Atrás") }
         }
+        if (page > 0) TextButton(onClick = { page-- }) { Text("Atrás") }
+    }
+}
+
+@Composable
+private fun ConsentRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Spacer(Modifier.size(8.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
