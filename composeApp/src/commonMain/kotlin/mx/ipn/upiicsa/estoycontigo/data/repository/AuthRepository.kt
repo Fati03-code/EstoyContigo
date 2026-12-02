@@ -59,7 +59,7 @@ class AuthRepository(
         val cleanName = name.trim()
         if (!config.isConfigured) {
             val existing = prefs.localAccount()
-            if (existing != null && !existing.email.equals(mail, ignoreCase = true)) {
+            if (existing != null) {
                 return failure("Ya existe una cuenta en este teléfono. Inicia sesión con ella o borra los datos del teléfono para empezar de nuevo.")
             }
             val salt = PasswordHasher.newSalt()
