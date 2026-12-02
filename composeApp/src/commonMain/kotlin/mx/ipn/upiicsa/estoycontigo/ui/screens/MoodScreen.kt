@@ -1,6 +1,12 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import mx.ipn.upiicsa.estoycontigo.ui.theme.colors
+import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionFace
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.CopingTips
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,13 +45,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
-import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodTag
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.MoodValidator
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.RiskLevel
@@ -85,6 +88,8 @@ fun MoodScreen(
     val launchCamera = rememberCameraLauncher { path -> vm.setPhoto(path) }
     val cameraPermission = rememberPermissionRequester(AppPermission.CAMERA) { granted -> if (granted) launchCamera() }
 
+    var showReasons by rememberSaveable { mutableStateOf(false) }
+
     val saved = s.saved
     if (saved != null) {
         SavedView(saved, onClose, onOpenIntervention, onCrisis, onDirectory)
@@ -99,13 +104,17 @@ fun MoodScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Leono(size = 72.dp, mood = s.emotion.toLeonoMood())
                 Spacer(Modifier.width(8.dp))
-                Text("Elige la emoción que más se acerque. Todas son válidas.", style = MaterialTheme.typography.bodyMedium,
+                Text("Elige cómo te sientes con Leono. Todas las respuestas son válidas.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Emotion.entries.chunked(3).forEach { row ->
+            Emotion.entries.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { e ->
-                        EmotionCard(e, selected = s.emotion == e, onClick = { vm.selectEmotion(e) }, modifier = Modifier.weight(1f))
+                        EmotionCard(
+                            e, selected = s.emotion == e,
+                            onClick = { vm.selectEmotion(e); showReasons = true },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
@@ -113,18 +122,8 @@ fun MoodScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
 
-            SectionTitle("Intensidad: ${Intensity.label(s.intensity)}")
-            Slider(
-                value = s.intensity.toFloat(), onValueChange = { vm.setIntensity(it.toInt()) },
-                valueRange = Intensity.MIN.toFloat()..Intensity.MAX.toFloat(), steps = 3,
-                modifier = Modifier.semantics { stateDescription = "${s.intensity} de 5, ${Intensity.label(s.intensity)}" },
-            )
-
-            SectionTitle("¿Con qué tiene que ver? (opcional)")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MoodTag.entries.forEach { tag ->
-                    SelectableChipRow(tag.label, selected = tag in s.tags, onClick = { vm.toggleTag(tag) })
-                }
+            s.emotion?.let { emotion ->
+                ReasonSummary(emotion, s.tags, onEdit = { showReasons = true })
             }
 
             SectionTitle("Nota para ti (opcional)")
@@ -170,6 +169,11 @@ fun MoodScreen(
             ) { Text("Guardar registro") }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    val selected = s.emotion
+    if (showReasons && selected != null) {
+        ReasonSheet(selected, s.tags, onToggle = vm::toggleTag, onDismiss = { showReasons = false }, onCrisis = onCrisis)
     }
 
     if (showCameraRationale) {
@@ -232,7 +236,7 @@ private fun SavedView(
                     }
                 }
                 RiskLevel.NONE -> {
-                    Leono(size = 140.dp, mood = if (saved.emotion.isDifficult) LeonoMood.CARING else LeonoMood.HAPPY)
+                    Leono(size = 140.dp, mood = saved.emotion.toLeonoMood())
                     Text(if (saved.emotion.isDifficult) "Gracias por darte este momento" else "¡Qué bueno!",
                         style = MaterialTheme.typography.headlineSmall)
                     Text(
@@ -240,12 +244,81 @@ private fun SavedView(
                         else "Guardar los momentos buenos también ayuda en los días difíciles.",
                         style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     )
+                    if (saved.tips.isNotEmpty()) TipsCard(saved.emotion, saved.tips)
                     Button(onClick = { onOpenIntervention(saved.recommended.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text("${saved.recommended.title} · ${saved.recommended.durationLabel}")
                     }
                 }
             }
             TextButton(onClick = onClose) { Text("Volver al inicio") }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReasonSummary(emotion: Emotion, tags: Set<MoodTag>, onEdit: () -> Unit) {
+    val c = emotion.colors(AppTheme.extra.isDark)
+    InfoCard(container = c.container, onClick = onEdit) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Te sientes ${emotion.label.lowercase()}", style = MaterialTheme.typography.titleMedium, color = c.onContainer)
+            Text(
+                if (tags.isEmpty()) "Toca aquí para elegir por qué y ver consejos de Leono."
+                else "Por: " + tags.sortedBy { it.ordinal }.joinToString { it.label.lowercase() },
+                style = MaterialTheme.typography.bodyMedium, color = c.onContainer,
+            )
+            Text("Cambiar motivo y ver consejos", style = MaterialTheme.typography.labelLarge, color = c.onContainer)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun ReasonSheet(
+    emotion: Emotion,
+    tags: Set<MoodTag>,
+    onToggle: (MoodTag) -> Unit,
+    onDismiss: () -> Unit,
+    onCrisis: () -> Unit,
+) {
+    val c = emotion.colors(AppTheme.extra.isDark)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EmotionFace(emotion, size = 64, animated = true)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(emotion.label, style = MaterialTheme.typography.titleLarge, color = c.base)
+                    Text("¿Por qué te sientes así? Puedes elegir varias.", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MoodTag.entries.forEach { tag ->
+                    SelectableChipRow(tag.label, selected = tag in tags, onClick = { onToggle(tag) })
+                }
+            }
+            TipsCard(emotion, CopingTips.tipsFor(emotion, tags))
+            if (emotion == Emotion.MUY_MAL) {
+                OutlinedButton(onClick = { onDismiss(); onCrisis() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text("Hablar con alguien ahora (SOS)")
+                }
+            }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Listo") }
+        }
+    }
+}
+
+@Composable
+private fun TipsCard(emotion: Emotion, tips: List<String>) {
+    val c = emotion.colors(AppTheme.extra.isDark)
+    InfoCard(container = c.container, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(if (emotion.isDifficult) "Consejos de Leono para ahora" else "Para cuidar este buen momento",
+                style = MaterialTheme.typography.titleMedium, color = c.onContainer)
+            tips.forEach { tip -> Text("• $tip", style = MaterialTheme.typography.bodyMedium, color = c.onContainer) }
         }
     }
 }

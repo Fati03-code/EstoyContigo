@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
-import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodEntry
 import mx.ipn.upiicsa.estoycontigo.platform.photoModel
 import mx.ipn.upiicsa.estoycontigo.ui.components.EmotionFace
@@ -181,7 +180,7 @@ private fun EntryCard(entry: MoodEntry, onDelete: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(entry.emotion.label, style = MaterialTheme.typography.titleMedium)
-                    Text("${Dates.time(entry.createdAt)} · ${Intensity.label(entry.intensity)}",
+                    Text(Dates.time(entry.createdAt),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 SyncBadge(entry.syncState, compact = false)

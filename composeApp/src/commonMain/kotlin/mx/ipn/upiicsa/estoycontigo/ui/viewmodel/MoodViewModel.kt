@@ -10,9 +10,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mx.ipn.upiicsa.estoycontigo.data.repository.MoodRepository
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
+import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import mx.ipn.upiicsa.estoycontigo.domain.model.Intervention
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodDraft
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodTag
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.CopingTips
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.InterventionCatalog
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.MoodValidator
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.RiskDetector
@@ -22,7 +24,6 @@ import mx.ipn.upiicsa.estoycontigo.platform.PhotoStorage
 
 data class MoodUiState(
     val emotion: Emotion? = null,
-    val intensity: Int = 3,
     val note: String = "",
     val tags: Set<MoodTag> = emptySet(),
     val photoPath: String? = null,
@@ -31,7 +32,7 @@ data class MoodUiState(
     val saved: SavedOutcome? = null,
 )
 
-data class SavedOutcome(val risk: RiskLevel, val recommended: Intervention, val emotion: Emotion)
+data class SavedOutcome(val risk: RiskLevel, val recommended: Intervention, val emotion: Emotion, val tips: List<String> = emptyList())
 
 /**
  * El borrador vive en SavedStateHandle: sobrevive a rotación y a que el sistema mate el proceso
@@ -46,7 +47,6 @@ class MoodViewModel(
     private val _state = MutableStateFlow(
         MoodUiState(
             emotion = handle.get<String>(K_EMOTION)?.let(Emotion::fromKey),
-            intensity = handle.get<Int>(K_INTENSITY) ?: 3,
             note = handle.get<String>(K_NOTE) ?: "",
             tags = MoodTag.parse(handle.get<String>(K_TAGS) ?: ""),
             photoPath = handle.get<String>(K_PHOTO),
@@ -57,11 +57,6 @@ class MoodViewModel(
     fun selectEmotion(e: Emotion) {
         handle[K_EMOTION] = e.name
         _state.update { it.copy(emotion = e, errors = it.errors - MoodValidator.FIELD_EMOTION) }
-    }
-
-    fun setIntensity(v: Int) {
-        handle[K_INTENSITY] = v
-        _state.update { it.copy(intensity = v) }
     }
 
     fun setNote(v: String) {
@@ -94,7 +89,7 @@ class MoodViewModel(
     fun save() {
         val s = _state.value
         if (s.isSaving) return
-        val draft = MoodDraft(s.emotion, s.intensity, s.note, s.tags, s.photoPath)
+        val draft = MoodDraft(s.emotion, s.emotion?.intensity ?: Intensity.MIN, s.note, s.tags, s.photoPath)
         val validation = MoodValidator.validate(draft)
         if (validation is ValidationResult.Invalid) {
             _state.update { it.copy(errors = validation.errors) }
@@ -105,9 +100,9 @@ class MoodViewModel(
             val recent = repository.recent(5)
             repository.save(draft).onSuccess { entry ->
                 val risk = RiskDetector.evaluate(entry.note, listOf(entry) + recent)
-                listOf(K_EMOTION, K_INTENSITY, K_NOTE, K_TAGS, K_PHOTO).forEach { handle.remove<Any>(it) }
+                listOf(K_EMOTION, K_NOTE, K_TAGS, K_PHOTO).forEach { handle.remove<Any>(it) }
                 _state.update {
-                    MoodUiState(saved = SavedOutcome(risk, InterventionCatalog.recommendedFor(entry.emotion), entry.emotion))
+                    MoodUiState(saved = SavedOutcome(risk, InterventionCatalog.recommendedFor(entry.emotion), entry.emotion, CopingTips.tipsFor(entry.emotion, entry.tags)))
                 }
             }.onFailure { e ->
                 _state.update { it.copy(isSaving = false, errors = mapOf("general" to (e.message ?: "No se pudo guardar"))) }
@@ -119,7 +114,6 @@ class MoodViewModel(
 
     private companion object {
         const val K_EMOTION = "emotion"
-        const val K_INTENSITY = "intensity"
         const val K_NOTE = "note"
         const val K_TAGS = "tags"
         const val K_PHOTO = "photo"
