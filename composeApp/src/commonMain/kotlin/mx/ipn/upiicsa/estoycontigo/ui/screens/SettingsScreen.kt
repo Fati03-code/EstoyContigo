@@ -49,6 +49,7 @@ import mx.ipn.upiicsa.estoycontigo.ui.components.SelectableChipRow
 import mx.ipn.upiicsa.estoycontigo.ui.theme.AppTheme
 import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.SettingsViewModel
+import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.SettingsUiState
 import org.koin.compose.viewmodel.koinViewModel
 
 private val reminderTimes = listOf(8 to 0, 13 to 0, 18 to 0, 20 to 0, 22 to 0)
@@ -179,38 +180,10 @@ fun SettingsScreen(
         )
     }
     if (showSignOut) {
-        var wipeLocal by rememberSaveable { mutableStateOf(s.cloudAvailable) }
-        AlertDialog(
-            onDismissRequest = { showSignOut = false },
-            title = { Text("Cerrar sesión") },
-            text = {
-                Column {
-                    Text(
-                        if (s.cloudAvailable) "Si otra persona usa este teléfono, borra tus registros, fotos y ajustes para que no los vea ni se guarden en su cuenta."
-                        else "Tus registros quedarán protegidos con tu contraseña. Si marcas la casilla, se borrarán tus registros, fotos y la cuenta de este teléfono; no existe copia en la nube.",
-                    )
-                    Row(
-                        Modifier.padding(top = 8.dp).toggleable(wipeLocal, role = Role.Checkbox) { wipeLocal = it },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(wipeLocal, null)
-                        Text("Borrar también mis datos de este teléfono")
-                    }
-                    if (s.cloudAvailable && wipeLocal && s.pendingCount > 0) {
-                        Text(
-                            "Primero respaldaremos ${s.pendingCount} cambio(s) pendiente(s). Si no hay internet, la sesión seguirá abierta y no se borrará nada.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.extra.crisis,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showSignOut = false; vm.signOut(wipeLocal, onDataDeleted, onSignedOut) }) { Text("Cerrar sesión") }
-            },
-            dismissButton = { TextButton(onClick = { showSignOut = false }) { Text("Cancelar") } },
-        )
+        SignOutConfirmDialog(s, onDismiss = { showSignOut = false }) { wipe ->
+            showSignOut = false
+            vm.signOut(wipe, onDataDeleted, onSignedOut)
+        }
     }
     if (showDelete) {
         var includeCloud by rememberSaveable { mutableStateOf(s.email != null) }
@@ -247,5 +220,77 @@ private fun ToggleRow(label: String, checked: Boolean, enabled: Boolean = true, 
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+@Composable
+fun SignOutConfirmDialog(s: SettingsUiState, onDismiss: () -> Unit, onConfirm: (wipeLocal: Boolean) -> Unit) {
+    var wipeLocal by rememberSaveable { mutableStateOf(s.cloudAvailable) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Cerrar sesión") },
+        text = {
+            Column {
+                Text(
+                    if (s.cloudAvailable) "Si otra persona usa este teléfono, borra tus registros, fotos y ajustes para que no los vea ni se guarden en su cuenta."
+                    else "Tus registros quedarán protegidos con tu contraseña. Si marcas la casilla, se borrarán tus registros, fotos y la cuenta de este teléfono; no existe copia en la nube.",
+                )
+                Row(
+                    Modifier.padding(top = 8.dp).toggleable(wipeLocal, role = Role.Checkbox) { wipeLocal = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(wipeLocal, null)
+                    Text("Borrar también mis datos de este teléfono")
+                }
+                if (s.cloudAvailable && wipeLocal && s.pendingCount > 0) {
+                    Text(
+                        "Primero respaldaremos ${s.pendingCount} cambio(s) pendiente(s). Si no hay internet, la sesión seguirá abierta y no se borrará nada.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.extra.crisis,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(wipeLocal) }) { Text("Cerrar sesión") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+/** Cierre de sesión desde el menú lateral: confirma, muestra el progreso y el resultado. */
+@Composable
+fun DrawerSignOut(
+    show: Boolean,
+    onDismiss: () -> Unit,
+    onSignedOut: () -> Unit,
+    onDataDeleted: () -> Unit,
+    vm: SettingsViewModel = koinViewModel(),
+) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    if (show) {
+        SignOutConfirmDialog(s, onDismiss = onDismiss) { wipe ->
+            onDismiss()
+            vm.signOut(wipe, onDataDeleted, onSignedOut)
+        }
+    }
+    if (busy) {
+        AlertDialog(
+            onDismissRequest = {},
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+            title = { Text("Cerrando sesión") },
+            text = { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) },
+            confirmButton = {},
+        )
+    }
+    message?.let { m ->
+        AlertDialog(
+            onDismissRequest = vm::clearMessage,
+            text = { Text(m) },
+            confirmButton = { TextButton(onClick = vm::clearMessage) { Text("Aceptar") } },
+        )
     }
 }

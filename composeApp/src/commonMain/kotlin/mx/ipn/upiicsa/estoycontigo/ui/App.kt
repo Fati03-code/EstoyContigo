@@ -44,6 +44,9 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -72,6 +75,8 @@ import mx.ipn.upiicsa.estoycontigo.ui.screens.CrisisScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.DirectoryScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.HistoryScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.HomeScreen
+import mx.ipn.upiicsa.estoycontigo.ui.screens.DrawerSignOut
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import mx.ipn.upiicsa.estoycontigo.ui.screens.InterventionsScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.MoodScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.OnboardingScreen
@@ -162,6 +167,16 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
         }
     }
 
+    var showSignOut by remember { mutableStateOf(false) }
+    if (mainUnlocked) {
+        DrawerSignOut(
+            show = showSignOut,
+            onDismiss = { showSignOut = false },
+            onSignedOut = { nav.navigate(Route.Account) { popUpTo(0) { inclusive = true } } },
+            onDataDeleted = { nav.navigate(Route.Onboarding) { popUpTo(0) { inclusive = true } } },
+        )
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = isTopLevel,
@@ -186,6 +201,11 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                     DrawerItem("Ajustes", Icons.Outlined.Settings) { go(Route.Settings) }
                     DrawerItem("Privacidad", Icons.Outlined.PrivacyTip) { go(Route.Privacy) }
                     DrawerItem("Acerca de y aviso", Icons.Outlined.Info) { go(Route.About) }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    DrawerItem("Cerrar sesión", Icons.AutoMirrored.Outlined.Logout) {
+                        scope.launch { drawerState.close() }
+                        showSignOut = true
+                    }
                 }
             }
         },
@@ -241,7 +261,6 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onMenu = openDrawer,
                         onSos = { nav.navigate(Route.Crisis) },
                         onRegister = { nav.navigate(Route.Mood) },
-                        onOpenIntervention = { nav.navigate(Route.Breathing(it)) },
                         onInterventions = { goTop(Route.Interventions) },
                         onHistory = { goTop(Route.History) },
                         onDirectory = { goTop(Route.Directory) },
