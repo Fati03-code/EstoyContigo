@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Menu
@@ -84,6 +85,7 @@ import mx.ipn.upiicsa.estoycontigo.ui.screens.MoodScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.OnboardingScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.PrivacyScreen
 import mx.ipn.upiicsa.estoycontigo.ui.screens.SettingsScreen
+import mx.ipn.upiicsa.estoycontigo.ui.screens.TrustedContactsScreen
 import mx.ipn.upiicsa.estoycontigo.ui.theme.EstoyContigoTheme
 import mx.ipn.upiicsa.estoycontigo.ui.viewmodel.AppViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -192,16 +194,9 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    DrawerItem("Inicio", Icons.Outlined.Home) { scope.launch { drawerState.close() }; goTop(Route.Home) }
-                    DrawerItem("Registrar mi ánimo", Icons.Outlined.Favorite) { go(Route.Mood) }
-                    DrawerItem("Micro-pausas", Icons.Outlined.SelfImprovement) { scope.launch { drawerState.close() }; goTop(Route.Interventions) }
-                    DrawerItem("Calendario", Icons.Outlined.CalendarMonth) { scope.launch { drawerState.close() }; goTop(Route.Calendar) }
-                    DrawerItem("Mi diario", Icons.AutoMirrored.Outlined.MenuBook) { scope.launch { drawerState.close() }; goTop(Route.History) }
-                    DrawerItem("Directorio de apoyo", Icons.Outlined.LocationOn) { scope.launch { drawerState.close() }; goTop(Route.Directory) }
-                    DrawerItem("Ayuda inmediata (SOS)", Icons.Outlined.SupportAgent) { go(Route.Crisis) }
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     DrawerItem("Mi cuenta y respaldo", Icons.Outlined.Person) { go(Route.Account) }
                     DrawerItem("Ajustes", Icons.Outlined.Settings) { go(Route.Settings) }
+                    DrawerItem("Directorio de confianza", Icons.Outlined.Contacts) { go(Route.TrustedContacts) }
                     DrawerItem("Privacidad", Icons.Outlined.PrivacyTip) { go(Route.Privacy) }
                     DrawerItem("Acerca de y aviso", Icons.Outlined.Info) { go(Route.About) }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -315,6 +310,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         },
                     )
                 }
+                composable<Route.TrustedContacts> { TrustedContactsScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.Privacy> { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.About> { AboutScreen(onBack = { nav.popBackStack() }, onCrisis = { nav.navigate(Route.Crisis) }) }
             }

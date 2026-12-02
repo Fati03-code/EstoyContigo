@@ -85,10 +85,7 @@ fun SettingsScreen(
     var showNotifRationale by rememberSaveable { mutableStateOf(false) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
     var showSignOut by rememberSaveable { mutableStateOf(false) }
-    var trustedName by rememberSaveable { mutableStateOf("") }
-    var trustedPhone by rememberSaveable { mutableStateOf("") }
     var editingTime by rememberSaveable { mutableStateOf<TimeTarget?>(null) }
-    var phoneError by rememberSaveable { mutableStateOf(false) }
 
     val notifications = rememberPermissionRequester(AppPermission.NOTIFICATIONS) { granted ->
         if (granted) pendingAction?.invoke()
@@ -146,30 +143,6 @@ fun SettingsScreen(
             Text("Tema", style = MaterialTheme.typography.bodyLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { m -> SelectableChipRow(m.label, settings.themeMode == m, { vm.setTheme(m) }) }
-            }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            SectionTitle("Contactos de confianza")
-            Text("Aparecen en la pantalla SOS para llamarles con un toque. Se guardan solo en tu teléfono.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            settings.trustedContacts.forEach { contact ->
-                TrustedContactRow(contact, onRemove = { vm.removeTrustedContact(contact) })
-            }
-            OutlinedTextField(trustedName, { trustedName = it }, label = { Text("Nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(
-                trustedPhone, { trustedPhone = it; phoneError = false }, label = { Text("Teléfono") }, singleLine = true,
-                isError = phoneError, supportingText = if (phoneError) { { Text("Escribe un teléfono válido (10 dígitos)") } } else null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedButton(onClick = {
-                if (vm.addTrustedContact(trustedName, trustedPhone)) {
-                    trustedName = ""
-                    trustedPhone = ""
-                } else {
-                    phoneError = true
-                }
-            }) {
-                Text(if (settings.trustedContacts.isEmpty()) "Guardar contacto" else "Agregar otro contacto")
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -269,22 +242,6 @@ private fun TimePickerDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onCo
         confirmButton = { TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text("Guardar") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
-}
-
-@Composable
-private fun TrustedContactRow(contact: TrustedContact, onRemove: () -> Unit) {
-    InfoCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(contact.name.ifBlank { "Contacto de confianza" }, style = MaterialTheme.typography.titleSmall)
-                Text(formatPhone(contact.phone), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "Eliminar ${contact.name}") }
-        }
-    }
 }
 
 @Composable
