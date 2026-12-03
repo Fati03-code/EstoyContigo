@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Estoy Contigo</string>
+    <string name="widget_question">¿Cómo te sientes?</string>
+    <string name="widget_description">Registra tu ánimo con Leono sin abrir el menú de la app.</string>
 </resources>
