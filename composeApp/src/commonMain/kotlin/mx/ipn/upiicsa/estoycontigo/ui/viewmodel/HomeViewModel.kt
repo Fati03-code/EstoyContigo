@@ -43,6 +43,8 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             val s = prefs.currentSettings()
+            // En iOS la serie de avisos por fecha de examen es finita: se repone al abrir la app.
+            if (s.exams.isNotEmpty()) reminders.refreshExamReminders(s.examMode, s.exams)
             if (s.missingReminderEnabled) {
                 val registeredToday = registeredToday()
                 reminders.refreshMissingEntry(s.missingReminderHour, s.missingReminderMinute, registeredToday)
