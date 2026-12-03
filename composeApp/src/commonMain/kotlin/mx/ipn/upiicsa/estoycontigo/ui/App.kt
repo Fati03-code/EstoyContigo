@@ -145,7 +145,7 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
             LaunchedEffect(link, settings.onboardingDone) {
                 val target = when (link?.substringBefore(':')) {
                     "mood" -> Route.Mood
-                    "breathing" -> Route.Interventions
+                    "breathing" -> Route.Breathing("suspiro")
                     "history" -> Route.History
                     else -> null
                 }

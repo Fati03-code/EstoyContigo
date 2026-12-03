@@ -242,7 +242,7 @@ class IosReminderScheduler : ReminderScheduler {
             setTitle(title)
             setBody(body)
             setSound(UNNotificationSound.defaultSound)
-            setUserInfo(mapOf("destination" to if (id.startsWith(DAILY) || id.startsWith(MISSING)) "mood" else "interventions"))
+            setUserInfo(mapOf("destination" to if (id.startsWith(DAILY) || id.startsWith(MISSING)) "mood" else "breathing"))
         }
         val comps = NSDateComponents().apply {
             this.hour = hour.toLong(); this.minute = minute.toLong()
