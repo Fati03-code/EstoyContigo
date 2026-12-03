@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import mx.ipn.upiicsa.estoycontigo.domain.model.GeoPoint
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.DiaryReport
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
 
 /** Guarda fotos comprimidas en el almacenamiento privado de la app. */
 interface PhotoStorage {
@@ -43,8 +44,8 @@ interface ReminderScheduler {
     fun setExamMode(enabled: Boolean)
     /** Pide al sistema permiso para avisos a la hora exacta, si hace falta. */
     fun requestExactTiming() = Unit
-    /** Reprograma el aviso de exámenes sin mostrar uno inmediato (al cambiar las fechas de exámenes). */
-    fun refreshExamReminders(active: Boolean) = setExamMode(active)
+    /** Reprograma los avisos de exámenes sin mostrar uno inmediato (al cambiar las fechas o el modo manual). */
+    fun refreshExamReminders(manual: Boolean, exams: List<ExamDate>) = Unit
     /** Resumen semanal de Leono, los domingos a las 19:00. */
     fun setWeeklySummary(enabled: Boolean) = Unit
 }

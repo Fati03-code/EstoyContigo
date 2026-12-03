@@ -82,6 +82,7 @@ class SettingsViewModel(
     fun setExamMode(enabled: Boolean) = viewModelScope.launch {
         prefs.setExamMode(enabled)
         reminders.setExamMode(enabled)
+        reminders.refreshExamReminders(enabled, state.value.settings.exams)
         if (enabled) reminders.requestExactTiming()
     }
 
@@ -114,10 +115,7 @@ class SettingsViewModel(
 
     private suspend fun saveExams(exams: List<ExamDate>) {
         prefs.setExams(exams)
-        val today = Dates.today()
-        reminders.refreshExamReminders(
-            state.value.settings.examMode || ExamSchedule.upcoming(exams, today).isNotEmpty(),
-        )
+        reminders.refreshExamReminders(state.value.settings.examMode, exams)
     }
 
     fun setWeeklySummary(enabled: Boolean) = viewModelScope.launch {

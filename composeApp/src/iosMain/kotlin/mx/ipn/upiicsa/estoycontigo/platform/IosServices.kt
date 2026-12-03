@@ -1,5 +1,11 @@
 package mx.ipn.upiicsa.estoycontigo.platform
 
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.ExamSchedule
+import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -298,6 +304,21 @@ class IosReminderScheduler : ReminderScheduler {
         }
     }
 
+    /** iOS no tiene alarmas que revisen las fechas cada día: se programa un aviso por cada día previo a un examen. */
+    override fun refreshExamReminders(manual: Boolean, exams: List<ExamDate>) {
+        center.removePendingNotificationRequestsWithIdentifiers((0 until EXAM_DAY_SLOTS).map { "$EXAM_DAY-$it" })
+        if (manual) { setExamMode(true); return }
+        setExamMode(false)
+        val today = Dates.today()
+        val days = ExamSchedule.upcoming(exams, today)
+            .flatMap { exam -> (ExamSchedule.WINDOW_DAYS downTo 0).map { exam.date.minus(DatePeriod(days = it)) } }
+            .filter { it > today }.distinct().sorted().take(EXAM_DAY_SLOTS)
+        days.forEachIndexed { i, day ->
+            schedule("$EXAM_DAY-$i", "Pausa de exámenes", ExamSchedule.reminderText(exams, day, examTips[i % examTips.size]),
+                12, 30, repeats = false, day = day.day, month = day.month.number)
+        }
+    }
+
     override fun setWeeklySummary(enabled: Boolean) {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(WEEKLY))
         if (!enabled) return
@@ -312,6 +333,8 @@ class IosReminderScheduler : ReminderScheduler {
 
     private companion object {
         const val WEEKLY = "weekly-summary"
+        const val EXAM_DAY = "exam-day"
+        const val EXAM_DAY_SLOTS = 30
         const val DAILY = "daily-reminder"
         const val MISSING = "missing-entry"
         const val EXAM = "exam-tip"

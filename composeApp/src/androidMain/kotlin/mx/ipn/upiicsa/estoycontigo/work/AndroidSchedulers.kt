@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.work
 
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.ExamSchedule
+import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
@@ -88,8 +91,8 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
         }
     }
 
-    override fun refreshExamReminders(active: Boolean) {
-        if (active) ReminderAlarms.schedule(context, ReminderKind.EXAM, ReminderAlarms.EXAM_HOUR, ReminderAlarms.EXAM_MINUTE)
+    override fun refreshExamReminders(manual: Boolean, exams: List<ExamDate>) {
+        if (manual || ExamSchedule.upcoming(exams, Dates.today()).isNotEmpty()) ReminderAlarms.schedule(context, ReminderKind.EXAM, ReminderAlarms.EXAM_HOUR, ReminderAlarms.EXAM_MINUTE)
         else ReminderAlarms.cancel(context, ReminderKind.EXAM)
     }
 
