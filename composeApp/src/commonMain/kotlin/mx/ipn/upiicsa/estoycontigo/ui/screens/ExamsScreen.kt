@@ -172,7 +172,7 @@ fun ExamsScreen(onBack: () -> Unit, onSos: () -> Unit, vm: SettingsViewModel = k
                     val d = date
                     if (d != null && vm.addExam(subject, d, daysBefore)) {
                         subject = ""; dateText = null
-                        withNotifications {}
+                        withNotifications { vm.refreshExamReminders() }
                     }
                 }) { Text("Guardar recordatorio") }
             },

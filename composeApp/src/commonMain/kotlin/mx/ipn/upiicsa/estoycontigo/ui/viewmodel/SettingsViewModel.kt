@@ -111,6 +111,10 @@ class SettingsViewModel(
         return true
     }
 
+    fun refreshExamReminders() = viewModelScope.launch {
+        reminders.refreshExamReminders(state.value.settings.examMode, state.value.settings.exams)
+    }
+
     fun removeExam(exam: ExamDate) = viewModelScope.launch { saveExams(state.value.settings.exams - exam) }
 
     private suspend fun saveExams(exams: List<ExamDate>) {
