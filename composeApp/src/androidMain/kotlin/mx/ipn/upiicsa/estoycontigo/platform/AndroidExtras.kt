@@ -113,8 +113,10 @@ class AndroidDiaryExporter(private val context: Context) : DiaryExporter {
             }
         }
         page?.let(doc::finishPage)
+        // Un nombre nuevo por exportación: un permiso de lectura previo no da acceso al nuevo PDF.
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        File(dir, "mi-diario-estoy-contigo.pdf").also { f -> f.outputStream().use(doc::writeTo); doc.close() }
+        dir.listFiles()?.forEach { it.delete() }
+        File(dir, "mi-diario-estoy-contigo-${System.currentTimeMillis()}.pdf").also { f -> f.outputStream().use(doc::writeTo); doc.close() }
     }.getOrNull()
 
     private fun wrap(text: String, paint: Paint, maxWidth: Float): List<String> {
