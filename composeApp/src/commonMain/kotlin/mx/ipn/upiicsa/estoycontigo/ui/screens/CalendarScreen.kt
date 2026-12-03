@@ -2,6 +2,8 @@ package mx.ipn.upiicsa.estoycontigo.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import kotlinx.datetime.LocalDate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +51,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private val weekHeaders = listOf("L", "M", "M", "J", "V", "S", "D")
 
 @Composable
-fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: CalendarViewModel = koinViewModel()) {
+fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, onOpenDay: (LocalDate) -> Unit, vm: CalendarViewModel = koinViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val today = Dates.today()
     AppScreen(title = "Calendario", onMenu = onMenu, onSos = onSos) { padding ->
@@ -86,7 +88,7 @@ fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: CalendarViewModel 
                                 (0 until 7).forEach { i ->
                                     Box(Modifier.weight(1f).aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
                                         week.getOrNull(i)?.let { day ->
-                                            DayCircle(day, isToday = day.date == today)
+                                            DayCircle(day, isToday = day.date == today, onClick = { onOpenDay(day.date) })
                                         }
                                     }
                                 }
@@ -95,13 +97,17 @@ fun CalendarScreen(onMenu: () -> Unit, onSos: () -> Unit, vm: CalendarViewModel 
                     }
                 }
             }
+            item {
+                Text("Toca un día para ver sus registros en Mi diario.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
             item { Legend() }
         }
     }
 }
 
 @Composable
-private fun DayCircle(day: CalendarDay, isToday: Boolean) {
+private fun DayCircle(day: CalendarDay, isToday: Boolean, onClick: () -> Unit) {
     val dark = AppTheme.extra.isDark
     val c = day.main?.colors(dark)
     val outline = when {
@@ -114,6 +120,7 @@ private fun DayCircle(day: CalendarDay, isToday: Boolean) {
             .clip(CircleShape)
             .background(c?.base ?: Color.Transparent)
             .border(if (isToday) 2.dp else 1.dp, outline, CircleShape)
+            .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = "${day.date.day}: " + (day.main?.label ?: "sin registro") +
                     if (day.entries.size > 1) ", ${day.entries.size} registros" else ""

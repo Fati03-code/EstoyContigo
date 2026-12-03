@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import mx.ipn.upiicsa.estoycontigo.ui.util.QuickMood
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
 import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
 import androidx.lifecycle.SavedStateHandle
@@ -47,6 +48,7 @@ class MoodViewModel(
     private val photos: PhotoStorage,
     private val prefs: PreferencesStore,
     private val reminders: ReminderScheduler,
+    private val quickMood: QuickMood,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -129,6 +131,13 @@ class MoodViewModel(
     }
 
     fun reset() = _state.update { MoodUiState() }
+
+    init {
+        quickMood.emotion.value?.let { e ->
+            quickMood.emotion.value = null
+            selectEmotion(e)
+        }
+    }
 
     private companion object {
         const val K_EMOTION = "emotion"

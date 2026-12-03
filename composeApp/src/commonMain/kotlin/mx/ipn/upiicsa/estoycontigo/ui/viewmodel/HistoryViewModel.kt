@@ -8,6 +8,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.DiaryReport
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.WeeklySummary
+import mx.ipn.upiicsa.estoycontigo.platform.DiaryExporter
+import mx.ipn.upiicsa.estoycontigo.ui.util.DiaryDateFilter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -34,17 +40,27 @@ data class HistoryUiState(
     val trendPoints: List<ChartPoint> = emptyList(),
     val trendLabels: List<Pair<Float, String>> = emptyList(),
     val pattern: String? = null,
+    val weekly: WeeklySummary? = null,
+    val selectedDate: LocalDate? = null,
+    val exporting: Boolean = false,
 )
 
 class HistoryViewModel(
     private val moods: MoodRepository,
-    prefs: PreferencesStore,
+    private val prefs: PreferencesStore,
     auth: AuthRepository,
     connectivity: ConnectivityMonitor,
     private val syncScheduler: SyncScheduler,
+    private val filter: DiaryDateFilter,
+    private val exporter: DiaryExporter,
 ) : ViewModel() {
 
-    val state: StateFlow<HistoryUiState> = combine(
+    private val exporting = MutableStateFlow(false)
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun clearMessage() { _message.value = null }
+
+    private val base = combine(
         moods.entries, moods.pendingCount, connectivity.isOnline, auth.session, prefs.settings,
     ) { entries, pending, online, session, settings ->
         val since = Dates.lastDays(30).first()
@@ -64,6 +80,15 @@ class HistoryViewModel(
             trendPoints = trend.points,
             trendLabels = trend.labels,
             pattern = patternText(recent),
+            weekly = WeeklySummary.build(entries, Dates.today(), Dates::localDate),
+        )
+    }
+
+    val state: StateFlow<HistoryUiState> = combine(base, filter.date, exporting) { s, date, busy ->
+        s.copy(
+            groups = if (date == null) s.groups else s.groups.filter { it.first == date },
+            selectedDate = date,
+            exporting = busy,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 
@@ -100,6 +125,27 @@ class HistoryViewModel(
         if (hardest.key == best.key) return null
         val names = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
         return "En el último mes, tus días más difíciles suelen ser los ${names[hardest.key]} y los mejores, los ${names[best.key]}."
+    }
+
+    fun clearDate() { filter.date.value = null }
+
+    /** Exporta lo que se ve en pantalla: todo el diario o solo el día elegido en el Calendario. */
+    fun exportPdf() = viewModelScope.launch {
+        val s = state.value
+        val entries = s.groups.flatMap { it.second }
+        if (entries.isEmpty()) { _message.value = "No hay registros para exportar."; return@launch }
+        exporting.value = true
+        val report = DiaryReport.build(
+            userName = prefs.currentSettings().userName,
+            entries = entries,
+            generatedOn = Dates.longDate(),
+            localDate = Dates::localDate,
+            dayLabel = Dates::dayLabel,
+            time = Dates::time,
+        )
+        val ok = runCatching { exporter.share(report) }.getOrDefault(false)
+        exporting.value = false
+        if (!ok) _message.value = "No fue posible generar el PDF en este dispositivo."
     }
 
     fun delete(id: String) = viewModelScope.launch { moods.delete(id) }

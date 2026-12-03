@@ -1,5 +1,7 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -62,6 +64,7 @@ fun HomeScreen(
     onRegister: () -> Unit,
     onHistory: () -> Unit,
     onDirectory: () -> Unit,
+    onInterventions: () -> Unit,
     vm: HomeViewModel = koinViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -122,6 +125,11 @@ fun HomeScreen(
                         Icon(Icons.Outlined.Edit, null)
                         Spacer(Modifier.width(8.dp))
                         Text(if (s.todayEntry == null) "Registrar mi ánimo" else "Agregar otro registro")
+                    }
+                    OutlinedButton(onClick = onInterventions, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Icon(Icons.Outlined.SelfImprovement, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Pausas de 1 a 3 minutos")
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Vibration, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

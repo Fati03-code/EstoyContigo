@@ -1,5 +1,16 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.ExamSchedule
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.width
@@ -30,6 +41,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
@@ -130,8 +143,22 @@ fun SettingsScreen(
             ToggleRow("Modo época de exámenes (una pausa sugerida al día)", settings.examMode) { on ->
                 if (on) withNotifications { vm.setExamMode(true) } else vm.setExamMode(false)
             }
+            ToggleRow("Resumen semanal de Leono (domingos, 19:00)", settings.weeklySummary) { on ->
+                if (on) withNotifications { vm.setWeeklySummary(true) } else vm.setWeeklySummary(false)
+            }
             Text("Las notificaciones no muestran tus emociones en la pantalla de bloqueo.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SectionTitle("Mis exámenes")
+            ExamsSection(settings.exams, onAdd = vm::addExam, onRemove = vm::removeExam)
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SectionTitle("Seguridad")
+            ToggleRow(
+                if (s.lockAvailable) "Bloquear la app con huella o PIN" else "Bloquear con huella o PIN (configura un bloqueo de pantalla en tu teléfono)",
+                settings.appLock, enabled = s.lockAvailable || settings.appLock,
+            ) { vm.setAppLock(it) }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle("Interacción")
@@ -326,3 +353,63 @@ fun DrawerSignOut(
         )
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExamsSection(exams: List<ExamDate>, onAdd: (String, LocalDate) -> Boolean, onRemove: (ExamDate) -> Unit) {
+    val today = Dates.today()
+    var subject by rememberSaveable { mutableStateOf("") }
+    var dateText by rememberSaveable { mutableStateOf<String?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val date = dateText?.let(LocalDate::parse)
+    val upcoming = ExamSchedule.upcoming(exams, today)
+
+    Text(
+        if (ExamSchedule.isAutoActive(exams, today)) "El modo exámenes está activo por tus próximos exámenes."
+        else "El modo exámenes se activa solo ${ExamSchedule.WINDOW_DAYS} días antes de cada examen.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    upcoming.forEach { exam ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(exam.subject, style = MaterialTheme.typography.bodyLarge)
+                Text("${Dates.dayLabel(exam.date)} · ${ExamSchedule.countdown(exam, today)}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { onRemove(exam) }) { Icon(Icons.Outlined.DeleteOutline, "Quitar examen de ${exam.subject}") }
+        }
+    }
+    OutlinedTextField(
+        value = subject, onValueChange = { subject = it.take(40) },
+        label = { Text("Materia") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { picking = true }) {
+            Icon(Icons.Outlined.Event, null)
+            Spacer(Modifier.width(8.dp))
+            Text(date?.let(Dates::dayLabel) ?: "Elegir fecha")
+        }
+        Button(enabled = subject.isNotBlank() && date != null, onClick = {
+            if (date != null && onAdd(subject, date)) { subject = ""; dateText = null }
+        }) { Text("Guardar") }
+    }
+    if (picking) {
+        val state = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcDate(utcTimeMillis) >= today
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { dateText = utcDate(it).toString() }
+                    picking = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancelar") } },
+        ) { DatePicker(state = state) }
+    }
+}
+
+private fun utcDate(millis: Long): LocalDate = kotlin.time.Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date

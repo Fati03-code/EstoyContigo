@@ -20,6 +20,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.WeeklySummary
+import mx.ipn.upiicsa.estoycontigo.ui.components.toLeonoMood
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.AlertDialog
@@ -68,10 +76,13 @@ fun HistoryScreen(
     vm: HistoryViewModel = koinViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
     var toDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); vm.clearMessage() } }
 
     AppScreen(
-        title = "Mi diario", onMenu = onMenu, onSos = onSos,
+        title = "Mi diario", onMenu = onMenu, onSos = onSos, snackbar = snackbar,
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onRegister, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text("Registrar") })
         },
@@ -81,11 +92,39 @@ fun HistoryScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item { SyncCard(s, onSync = vm::syncNow, onAccount = onAccount) }
-            if (s.isLoaded && s.groups.isNotEmpty()) {
+            s.selectedDate?.let { date ->
+                item {
+                    InfoCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+                      Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.CalendarMonth, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Registros del ${Dates.dayLabel(date).lowercase()}", style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f))
+                            TextButton(onClick = vm::clearDate) { Text("Ver todo") }
+                        }
+                        if (s.groups.isEmpty()) Text("No registraste tu ánimo ese día.", style = MaterialTheme.typography.bodyMedium)
+                      }
+                    }
+                }
+            }
+            if (s.selectedDate == null) {
+                item { SyncCard(s, onSync = vm::syncNow, onAccount = onAccount) }
+                s.weekly?.let { w -> if (s.groups.isNotEmpty()) item { WeeklyCard(w) } }
+            }
+            if (s.isLoaded && s.groups.isNotEmpty() && s.selectedDate == null) {
                 item { PatternCard(s) }
             }
-            if (s.isLoaded && s.groups.isEmpty()) {
+            if (s.isLoaded && s.groups.isNotEmpty()) {
+                item {
+                    OutlinedButton(onClick = vm::exportPdf, enabled = !s.exporting, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Outlined.PictureAsPdf, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (s.exporting) "Generando PDF…" else if (s.selectedDate == null) "Exportar mi diario a PDF" else "Exportar este día a PDF")
+                    }
+                }
+            }
+            if (s.isLoaded && s.groups.isEmpty() && s.selectedDate == null) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Leono(size = 140.dp, mood = LeonoMood.NEUTRAL)
@@ -96,7 +135,7 @@ fun HistoryScreen(
                     }
                 }
             }
-            if (s.emotionCounts30d.isNotEmpty()) {
+            if (s.emotionCounts30d.isNotEmpty() && s.selectedDate == null) {
                 item { MonthSummary(s) }
             }
             s.groups.forEach { (date, entries) ->
@@ -114,6 +153,20 @@ fun HistoryScreen(
             confirmButton = { TextButton(onClick = { vm.delete(id); toDelete = null }) { Text("Eliminar") } },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancelar") } },
         )
+    }
+}
+
+@Composable
+private fun WeeklyCard(w: WeeklySummary) {
+    InfoCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Leono(size = 56.dp, mood = w.mostFrequent.toLeonoMood())
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Tu semana con Leono", style = MaterialTheme.typography.titleMedium)
+                Text(w.message.removeSuffix(" Toca para ver tu semana en Mi diario."), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }
 

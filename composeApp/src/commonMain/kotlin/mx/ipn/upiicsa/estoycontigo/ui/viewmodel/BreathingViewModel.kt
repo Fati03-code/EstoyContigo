@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import estoycontigo.composeapp.generated.resources.Res
+import kotlinx.coroutines.flow.combine
+import mx.ipn.upiicsa.estoycontigo.platform.AmbientSound
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -87,8 +90,9 @@ enum class MotionStatus { UNKNOWN, MOVING, STILL, FLAT }
 class BreathingViewModel(
     private val handle: SavedStateHandle,
     motion: MotionSensor,
-    prefs: PreferencesStore,
+    private val prefs: PreferencesStore,
     private val haptics: Haptics,
+    private val sound: AmbientSound,
 ) : ViewModel() {
 
     private val interventionId: String = handle.get<String>("id") ?: InterventionCatalog.box.id
@@ -121,6 +125,28 @@ class BreathingViewModel(
             else flowOf(MotionStatus.UNKNOWN)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2_000), MotionStatus.UNKNOWN)
+
+    /** Sonido elegido: "" (sin sonido), "rain" o "sea". Suena solo mientras el ejercicio está en curso. */
+    val ambient: StateFlow<String> = prefs.settings.map { it.ambientSound }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+
+    init {
+        viewModelScope.launch {
+            combine(_state.map { it.status == PlayerStatus.RUNNING }.distinctUntilChanged(), ambient) { running, name ->
+                if (running) name else ""
+            }.distinctUntilChanged().collect { name ->
+                if (name.isEmpty()) sound.stop()
+                else runCatching { sound.play("$name.m4a", Res.readBytes("files/$name.m4a")) }
+            }
+        }
+    }
+
+    fun setAmbient(name: String) = viewModelScope.launch { prefs.setAmbientSound(name) }
+
+    override fun onCleared() {
+        sound.stop()
+        super.onCleared()
+    }
 
     private var ticker: Job? = null
 

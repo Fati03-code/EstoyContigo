@@ -1,5 +1,9 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material3.Icon
+import mx.ipn.upiicsa.estoycontigo.ui.components.SelectableChipRow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -124,6 +128,13 @@ fun BreathingScreen(id: String, onBack: () -> Unit, onSos: () -> Unit, vm: Breat
                     else -> Button(onClick = vm::start, modifier = Modifier.heightIn(min = 52.dp)) {
                         Text(if (s.status == PlayerStatus.PAUSED) "Continuar" else "Empezar · ${s.intervention.durationLabel}")
                     }
+                }
+            }
+            val ambient by vm.ambient.collectAsStateWithLifecycle()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Headphones, "Sonido ambiental", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                listOf("" to "Sin sonido", "rain" to "Lluvia", "sea" to "Mar").forEach { (id, label) ->
+                    SelectableChipRow(label, ambient == id, { vm.setAmbient(id) })
                 }
             }
             InfoCard {

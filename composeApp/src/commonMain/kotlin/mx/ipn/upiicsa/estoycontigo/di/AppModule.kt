@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.di
 
+import mx.ipn.upiicsa.estoycontigo.ui.util.AppLockState
+import mx.ipn.upiicsa.estoycontigo.ui.util.QuickMood
+import mx.ipn.upiicsa.estoycontigo.ui.util.DiaryDateFilter
 import mx.ipn.upiicsa.estoycontigo.config.FirebaseConfig
 import mx.ipn.upiicsa.estoycontigo.data.local.AppDatabase
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
@@ -21,6 +24,9 @@ val dataModule = module {
     single { FirebaseConfig.fromBuild() }
     single { createHttpClient(get()) }
     single { PreferencesStore(get()) }
+    single { DiaryDateFilter() }
+    single { AppLockState() }
+    single { QuickMood() }
     single { get<AppDatabase>().moodDao() }
     single { get<AppDatabase>().directoryDao() }
     single { FirebaseAuthApi(get(), get()) }

@@ -20,6 +20,12 @@ import mx.ipn.upiicsa.estoycontigo.domain.model.ThemeMode
 import mx.ipn.upiicsa.estoycontigo.domain.model.UserSettings
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.CredentialsValidator
 import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
+import mx.ipn.upiicsa.estoycontigo.platform.AppLocker
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.ExamSchedule
+import mx.ipn.upiicsa.estoycontigo.ui.util.Dates
+import mx.ipn.upiicsa.estoycontigo.ui.util.AppLockState
+import kotlinx.datetime.LocalDate
 import mx.ipn.upiicsa.estoycontigo.platform.MotionSensor
 import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
 import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
@@ -32,6 +38,7 @@ data class SettingsUiState(
     val accelerometerAvailable: Boolean = true,
     val pendingCount: Int = 0,
     val userName: String = "",
+    val lockAvailable: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -44,10 +51,12 @@ class SettingsViewModel(
     private val syncScheduler: SyncScheduler,
     motion: MotionSensor,
     val actions: ExternalActions,
+    private val locker: AppLocker,
+    private val lockState: AppLockState,
 ) : ViewModel() {
 
     val state: StateFlow<SettingsUiState> = combine(prefs.settings, auth.session, moods.pendingCount) { s, session, pending ->
-        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable, pending, s.userName)
+        SettingsUiState(s, session?.email, auth.isCloudAvailable, motion.isAvailable, pending, s.userName, locker.isAvailable)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState())
 
     private val _message = MutableStateFlow<String?>(null)
@@ -87,6 +96,47 @@ class SettingsViewModel(
             reminders.requestExactTiming()
         } else {
             reminders.cancelMissingEntry()
+        }
+    }
+
+    /** Devuelve false si falta la materia; si se guarda, la pantalla limpia el formulario. */
+    fun addExam(subject: String, date: LocalDate): Boolean {
+        if (subject.isBlank()) return false
+        viewModelScope.launch {
+            val exams = (state.value.settings.exams + ExamDate(subject.trim(), date)).sortedBy { it.date }
+            saveExams(exams)
+            _message.value = "Examen guardado. El modo exámenes se activará ${ExamSchedule.WINDOW_DAYS} días antes."
+        }
+        return true
+    }
+
+    fun removeExam(exam: ExamDate) = viewModelScope.launch { saveExams(state.value.settings.exams - exam) }
+
+    private suspend fun saveExams(exams: List<ExamDate>) {
+        prefs.setExams(exams)
+        val today = Dates.today()
+        reminders.refreshExamReminders(
+            state.value.settings.examMode || ExamSchedule.upcoming(exams, today).isNotEmpty(),
+        )
+    }
+
+    fun setWeeklySummary(enabled: Boolean) = viewModelScope.launch {
+        prefs.setWeeklySummary(enabled)
+        reminders.setWeeklySummary(enabled)
+    }
+
+    /** Para activar o quitar el bloqueo se pide la huella o el PIN del teléfono. */
+    fun setAppLock(enabled: Boolean) = viewModelScope.launch {
+        if (!locker.isAvailable) {
+            _message.value = "Configura un bloqueo de pantalla en tu teléfono para usar esta opción."
+            return@launch
+        }
+        lockState.authenticating = true
+        val ok = try { locker.authenticate() } finally { lockState.authenticating = false }
+        if (ok) {
+            lockState.locked.value = false
+            prefs.setAppLock(enabled)
+            _message.value = if (enabled) "La app pedirá tu huella o PIN al abrirse." else "Bloqueo desactivado."
         }
     }
 

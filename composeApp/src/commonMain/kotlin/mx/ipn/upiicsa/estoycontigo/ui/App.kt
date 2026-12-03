@@ -1,5 +1,16 @@
 package mx.ipn.upiicsa.estoycontigo.ui
 
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.koin.compose.koinInject
+import mx.ipn.upiicsa.estoycontigo.platform.AppLocker
+import mx.ipn.upiicsa.estoycontigo.ui.util.AppLockState
+import mx.ipn.upiicsa.estoycontigo.ui.util.DiaryDateFilter
+import mx.ipn.upiicsa.estoycontigo.ui.util.QuickMood
+import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
 import androidx.compose.material.icons.outlined.CalendarMonth
 import mx.ipn.upiicsa.estoycontigo.ui.screens.CalendarScreen
 import androidx.compose.animation.fadeIn
@@ -11,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -124,13 +136,16 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
             }
             val nav = rememberNavController()
             val link by deepLink.collectAsStateWithLifecycle()
+            val quickMood = koinInject<QuickMood>()
             LaunchedEffect(link, settings.onboardingDone) {
-                val target = when (link) {
+                val target = when (link?.substringBefore(':')) {
                     "mood" -> Route.Mood
                     "breathing" -> Route.Interventions
+                    "history" -> Route.History
                     else -> null
                 }
                 if (target != null && settings.onboardingDone && settings.loggedIn) {
+                    link?.substringAfter(':', "")?.let { name -> quickMood.emotion.value = Emotion.entries.firstOrNull { it.name == name } }
                     nav.navigate(target) { launchSingleTop = true }
                     onDeepLinkHandled()
                 }
@@ -144,6 +159,7 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
                 }
             }
             MainShell(nav, start, state.isOnline)
+            if (settings.appLock && settings.loggedIn) AppLockGate()
         }
     }
 }
@@ -261,6 +277,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onRegister = { nav.navigate(Route.Mood) },
                         onHistory = { goTop(Route.History) },
                         onDirectory = { goTop(Route.Directory) },
+                        onInterventions = { nav.navigate(Route.Interventions) },
                     )
                 }
                 composable<Route.Mood> {
@@ -278,7 +295,11 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         onRegister = { nav.navigate(Route.Mood) }, onAccount = { nav.navigate(Route.Account) })
                 }
                 composable<Route.Calendar> {
-                    CalendarScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) })
+                    val diaryFilter = koinInject<DiaryDateFilter>()
+                    CalendarScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) }, onOpenDay = { date ->
+                        diaryFilter.date.value = date
+                        goTop(Route.History)
+                    })
                 }
                 composable<Route.Interventions> {
                     InterventionsScreen(onMenu = openDrawer, onSos = { nav.navigate(Route.Crisis) },
@@ -339,6 +360,56 @@ private fun OfflineBanner() {
             Icon(Icons.Outlined.WifiOff, null, modifier = Modifier.padding(end = 8.dp))
             Text("Sin conexión: todo se guarda en tu teléfono y se respaldará al reconectar.",
                 style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Cubre la app hasta confirmar la huella, el rostro o el PIN del teléfono. */
+@Composable
+private fun AppLockGate() {
+    val lock = koinInject<AppLockState>()
+    val locker = koinInject<AppLocker>()
+    val locked by lock.locked.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> lock.onBackground()
+                Lifecycle.Event.ON_START -> lock.onForeground()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    if (!locked) return
+    fun unlock() = scope.launch {
+        if (lock.authenticating) return@launch
+        lock.authenticating = true
+        val ok = try { locker.authenticate() } finally { lock.authenticating = false }
+        if (ok) lock.locked.value = false
+    }
+    LaunchedEffect(Unit) { unlock() }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize().padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        ) {
+            Leono(size = 140.dp, mood = LeonoMood.BIEN)
+            Spacer(Modifier.height(16.dp))
+            Text("Tu diario está protegido", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            Text("Usa tu huella, tu rostro o el PIN de tu teléfono para entrar.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Spacer(Modifier.height(24.dp))
+            androidx.compose.material3.Button(onClick = { unlock() }) {
+                Icon(Icons.Outlined.Lock, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Desbloquear")
+            }
         }
     }
 }

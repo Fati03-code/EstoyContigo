@@ -111,6 +111,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.work.runtime)
+            implementation(libs.androidx.biometric)
             implementation(libs.androidx.exifinterface)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.kotlinx.coroutines.play.services)
@@ -143,8 +144,8 @@ android {
         applicationId = "mx.ipn.upiicsa.estoycontigo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 7
-        versionName = "1.7"
+        versionCode = 8
+        versionName = "1.8"
     }
 
     signingConfigs {
