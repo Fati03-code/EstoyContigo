@@ -62,7 +62,7 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Fechas de exámenes: Leono avisa con la anticipación que elija el estudiante, junto con una respiración. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun ExamsScreen(onBack: () -> Unit, vm: SettingsViewModel = koinViewModel()) {
+fun ExamsScreen(onBack: () -> Unit, onSos: () -> Unit, vm: SettingsViewModel = koinViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -91,7 +91,7 @@ fun ExamsScreen(onBack: () -> Unit, vm: SettingsViewModel = koinViewModel()) {
         message?.let { snackbar.showSnackbar(it); vm.clearMessage() }
     }
 
-    AppScreen(title = "Mis exámenes", onBack = onBack, snackbar = snackbar) { padding ->
+    AppScreen(title = "Mis exámenes", onBack = onBack, onSos = onSos, snackbar = snackbar) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

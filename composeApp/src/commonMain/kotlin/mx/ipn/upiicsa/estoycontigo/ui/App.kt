@@ -343,7 +343,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         },
                     )
                 }
-                composable<Route.Exams> { ExamsScreen(onBack = { nav.popBackStack() }) }
+                composable<Route.Exams> { ExamsScreen(onBack = { nav.popBackStack() }, onSos = { nav.navigate(Route.Crisis) }) }
                 composable<Route.TrustedContacts> { TrustedContactsScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.Privacy> { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.About> { AboutScreen(onBack = { nav.popBackStack() }, onCrisis = { nav.navigate(Route.Crisis) }) }
