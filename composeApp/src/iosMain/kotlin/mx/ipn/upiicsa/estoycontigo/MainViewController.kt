@@ -19,7 +19,7 @@ fun startEstoyContigo() {
     KoinPlatform.getKoin().get<SyncScheduler>().requestSync()
 }
 
-/** Destino al tocar una notificación local ("mood" o "interventions"). */
+/** Destino al tocar una notificación local ("mood", "breathing" o "history"). */
 fun openDestination(destination: String?) {
     deepLink.value = destination
 }
