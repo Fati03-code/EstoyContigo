@@ -1,5 +1,10 @@
 package mx.ipn.upiicsa.estoycontigo.ui.screens
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Path
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.clickable
@@ -84,7 +89,8 @@ fun HomeScreen(
                 val today = s.todayEntry
                 val container = today?.emotion?.colors(dark)?.container ?: MaterialTheme.colorScheme.primaryContainer
                 InfoCard(container = container) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                  Column {
+                    Row(verticalAlignment = Alignment.Top) {
                         LeonoBody(
                             height = 150.dp,
                             script = LeonoScript.WELCOME,
@@ -92,30 +98,30 @@ fun HomeScreen(
                             description = "Leono. Tócalo para verlo moverse",
                             modifier = Modifier.clickable(role = Role.Button) { leonoPlays++ },
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            val name = s.userName.firstName()
-                            Text(
-                                if (name.isBlank()) Dates.greeting() else "${Dates.greeting()}, $name",
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                            Text(
-                                Dates.longDate(),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                if (today == null) "Soy Leono. ¿Cómo te sientes hoy? Tomarte un minuto para notarlo ya es cuidarte."
-                                else "Hoy registraste ${today.emotion.label.lowercase()}. Gracias por darte ese espacio.",
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            if (today != null) {
-                                Spacer(Modifier.height(8.dp))
-                                SyncBadge(today.syncState)
-                            }
-                        }
+                        Spacer(Modifier.width(4.dp))
+                        val name = s.userName.firstName()
+                        SpeechBubble(
+                            if (name.isBlank()) Dates.greeting() else "${Dates.greeting()}, $name",
+                            Modifier.weight(1f).padding(top = 12.dp),
+                        )
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        Dates.longDate(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (today == null) "¿Cómo te sientes hoy? Tomarte un minuto para notarlo ya es cuidarte."
+                        else "Hoy registraste ${today.emotion.label.lowercase()}. Gracias por darte ese espacio.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (today != null) {
+                        Spacer(Modifier.height(8.dp))
+                        SyncBadge(today.syncState)
+                    }
+                  }
                 }
             }
 
@@ -227,5 +233,25 @@ fun HomeScreen(
                 TextButton(onClick = { askNotifications = false; vm.answerNotificationPrompt(false) }) { Text("Ahora no") }
             },
         )
+    }
+}
+
+/** Globo de conversación que sale de Leono, con la punta hacia su lado. */
+@Composable
+private fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.surface
+    Row(modifier, verticalAlignment = Alignment.Top) {
+        Canvas(Modifier.padding(top = 18.dp).size(width = 10.dp, height = 16.dp)) {
+            drawPath(Path().apply {
+                moveTo(size.width, 0f); lineTo(0f, size.height / 2); lineTo(size.width, size.height); close()
+            }, color)
+        }
+        Surface(color = color, shape = RoundedCornerShape(20.dp), shadowElevation = 1.dp) {
+            Text(
+                text,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            )
+        }
     }
 }
