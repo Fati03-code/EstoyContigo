@@ -151,7 +151,8 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
                 }
                 if (target != null && settings.onboardingDone && settings.loggedIn) {
                     link?.substringAfter(':', "")?.let { name -> quickMood.emotion.value = Emotion.entries.firstOrNull { it.name == name } }
-                    nav.navigate(target) { launchSingleTop = true }
+                    // Una respiración abierta con otra técnica se reemplaza en lugar de reutilizarse.
+                    nav.navigate(target) { launchSingleTop = target !is Route.Breathing }
                     onDeepLinkHandled()
                 }
             }
