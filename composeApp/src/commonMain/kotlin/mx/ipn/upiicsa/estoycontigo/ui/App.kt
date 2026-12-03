@@ -1,5 +1,8 @@
 package mx.ipn.upiicsa.estoycontigo.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import mx.ipn.upiicsa.estoycontigo.data.local.DirectorySeed
+import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
@@ -158,7 +161,13 @@ fun App(deepLink: StateFlow<String?>, onDeepLinkHandled: () -> Unit) {
                     if (inMainFlow && consentGiven.value) nav.navigate(Route.Mood) { launchSingleTop = true }
                 }
             }
-            MainShell(nav, start, state.isOnline)
+            val lock = koinInject<AppLockState>()
+            val locked by lock.locked.collectAsStateWithLifecycle()
+            val hidden = settings.appLock && settings.loggedIn && locked
+            // Con el bloqueo activo, el diario se retira del árbol de accesibilidad.
+            Box(if (hidden) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+                MainShell(nav, start, state.isOnline)
+            }
             if (settings.appLock && settings.loggedIn) AppLockGate()
         }
     }
@@ -369,6 +378,7 @@ private fun OfflineBanner() {
 private fun AppLockGate() {
     val lock = koinInject<AppLockState>()
     val locker = koinInject<AppLocker>()
+    val actions = koinInject<ExternalActions>()
     val locked by lock.locked.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -409,6 +419,15 @@ private fun AppLockGate() {
                 Icon(Icons.Outlined.Lock, null)
                 Spacer(Modifier.width(8.dp))
                 Text("Desbloquear")
+            }
+            Spacer(Modifier.height(32.dp))
+            Text("¿Necesitas ayuda inmediata?", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.OutlinedButton(onClick = { actions.dial(DirectorySeed.LINEA_DE_LA_VIDA) }) {
+                    Text("Línea de la Vida")
+                }
+                androidx.compose.material3.OutlinedButton(onClick = { actions.dial("911") }) { Text("Llamar al 911") }
             }
         }
     }
