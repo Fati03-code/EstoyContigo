@@ -169,9 +169,10 @@ fun ExamsScreen(onBack: () -> Unit, vm: SettingsViewModel = koinViewModel()) {
             confirmButton = {
                 TextButton(onClick = {
                     planning = false
-                    withNotifications {
-                        val d = date ?: return@withNotifications
-                        if (vm.addExam(subject, d, daysBefore)) { subject = ""; dateText = null }
+                    val d = date
+                    if (d != null && vm.addExam(subject, d, daysBefore)) {
+                        subject = ""; dateText = null
+                        withNotifications {}
                     }
                 }) { Text("Guardar recordatorio") }
             },
