@@ -214,6 +214,8 @@ class SettingsViewModel(
         reminders.cancelDaily()
         reminders.cancelMissingEntry()
         reminders.setExamMode(false)
+        reminders.refreshExamReminders(false, emptyList())
+        reminders.setWeeklySummary(false)
         moods.deleteAllLocal()
         prefs.clearAll()
         directory.ensureSeeded()
