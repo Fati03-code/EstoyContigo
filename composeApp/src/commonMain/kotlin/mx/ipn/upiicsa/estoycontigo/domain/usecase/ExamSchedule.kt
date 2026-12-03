@@ -5,14 +5,15 @@ import kotlinx.datetime.daysUntil
 import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
 
 object ExamSchedule {
-    /** Días antes del examen en los que se activa el modo exámenes. */
-    const val WINDOW_DAYS = 7
-
     fun upcoming(exams: List<ExamDate>, today: LocalDate): List<ExamDate> =
         exams.filter { it.date >= today }.sortedBy { it.date }
 
     fun isAutoActive(exams: List<ExamDate>, today: LocalDate): Boolean =
-        exams.any { today.daysUntil(it.date) in 0..WINDOW_DAYS }
+        exams.any { inWindow(it, today) }
+
+    fun inWindow(exam: ExamDate, today: LocalDate): Boolean = today.daysUntil(exam.date) in 0..exam.daysBefore
+
+    fun daysLabel(days: Int): String = if (days == 1) "1 día" else "$days días"
 
     fun isActive(manual: Boolean, exams: List<ExamDate>, today: LocalDate): Boolean =
         manual || isAutoActive(exams, today)
@@ -23,9 +24,9 @@ object ExamSchedule {
         else -> "en $d días"
     }
 
-    /** Texto del aviso diario: menciona el examen más próximo y agrega la pausa sugerida. */
+    /** Texto del aviso diario: menciona el examen más próximo e invita a la respiración; sin examen cercano usa la pausa sugerida. */
     fun reminderText(exams: List<ExamDate>, today: LocalDate, tip: String): String {
-        val next = upcoming(exams, today).firstOrNull { today.daysUntil(it.date) <= WINDOW_DAYS } ?: return tip
-        return "Tu examen de ${next.subject} es ${countdown(next, today)}. $tip"
+        val next = upcoming(exams, today).firstOrNull { inWindow(it, today) } ?: return tip
+        return "Tu examen de ${next.subject} es ${countdown(next, today)}. Organiza tus pendientes y toca aquí para hacer una respiración antes de estudiar."
     }
 }

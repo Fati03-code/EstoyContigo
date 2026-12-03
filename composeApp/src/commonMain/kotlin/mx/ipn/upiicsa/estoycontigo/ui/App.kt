@@ -1,5 +1,7 @@
 package mx.ipn.upiicsa.estoycontigo.ui
 
+import androidx.compose.material.icons.outlined.Event
+import mx.ipn.upiicsa.estoycontigo.ui.screens.ExamsScreen
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import mx.ipn.upiicsa.estoycontigo.data.local.DirectorySeed
 import mx.ipn.upiicsa.estoycontigo.platform.ExternalActions
@@ -221,6 +223,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     DrawerItem("Mi cuenta y respaldo", Icons.Outlined.Person) { go(Route.Account) }
                     DrawerItem("Ajustes", Icons.Outlined.Settings) { go(Route.Settings) }
+                    DrawerItem("Mis exámenes", Icons.Outlined.Event) { go(Route.Exams) }
                     DrawerItem("Directorio de confianza", Icons.Outlined.Contacts) { go(Route.TrustedContacts) }
                     DrawerItem("Privacidad", Icons.Outlined.PrivacyTip) { go(Route.Privacy) }
                     DrawerItem("Acerca de y aviso", Icons.Outlined.Info) { go(Route.About) }
@@ -340,6 +343,7 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         },
                     )
                 }
+                composable<Route.Exams> { ExamsScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.TrustedContacts> { TrustedContactsScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.Privacy> { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 composable<Route.About> { AboutScreen(onBack = { nav.popBackStack() }, onCrisis = { nav.navigate(Route.Crisis) }) }

@@ -17,4 +17,5 @@ sealed interface Route {
     @Serializable data object Privacy : Route
     @Serializable data object TrustedContacts : Route
     @Serializable data object About : Route
+    @Serializable data object Exams : Route
 }

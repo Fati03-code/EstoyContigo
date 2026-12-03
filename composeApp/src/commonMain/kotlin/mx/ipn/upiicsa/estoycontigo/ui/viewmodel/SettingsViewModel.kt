@@ -101,12 +101,12 @@ class SettingsViewModel(
     }
 
     /** Devuelve false si falta la materia; si se guarda, la pantalla limpia el formulario. */
-    fun addExam(subject: String, date: LocalDate): Boolean {
+    fun addExam(subject: String, date: LocalDate, daysBefore: Int = ExamDate.DEFAULT_DAYS_BEFORE): Boolean {
         if (subject.isBlank()) return false
         viewModelScope.launch {
-            val exams = (state.value.settings.exams + ExamDate(subject.trim(), date)).sortedBy { it.date }
+            val exams = (state.value.settings.exams + ExamDate(subject.trim(), date, daysBefore)).sortedBy { it.date }
             saveExams(exams)
-            _message.value = "Examen guardado. El modo exámenes se activará ${ExamSchedule.WINDOW_DAYS} días antes."
+            _message.value = "Examen guardado. Leono te recordará ${ExamSchedule.daysLabel(daysBefore)} antes."
         }
         return true
     }

@@ -140,18 +140,11 @@ fun SettingsScreen(
             if (settings.missingReminderEnabled) {
                 TimeRow(settings.missingReminderHour, settings.missingReminderMinute) { editingTime = TimeTarget.MISSING }
             }
-            ToggleRow("Modo época de exámenes (una pausa sugerida al día)", settings.examMode) { on ->
-                if (on) withNotifications { vm.setExamMode(true) } else vm.setExamMode(false)
-            }
             ToggleRow("Resumen semanal de Leono (domingos, 19:00)", settings.weeklySummary) { on ->
                 if (on) withNotifications { vm.setWeeklySummary(true) } else vm.setWeeklySummary(false)
             }
             Text("Las notificaciones no muestran tus emociones en la pantalla de bloqueo.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            SectionTitle("Mis exámenes")
-            ExamsSection(settings.exams, onAdd = vm::addExam, onRemove = vm::removeExam)
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle("Seguridad")
@@ -272,7 +265,7 @@ private fun TimePickerDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onCo
 }
 
 @Composable
-private fun ToggleRow(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
@@ -354,62 +347,3 @@ fun DrawerSignOut(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ExamsSection(exams: List<ExamDate>, onAdd: (String, LocalDate) -> Boolean, onRemove: (ExamDate) -> Unit) {
-    val today = Dates.today()
-    var subject by rememberSaveable { mutableStateOf("") }
-    var dateText by rememberSaveable { mutableStateOf<String?>(null) }
-    var picking by rememberSaveable { mutableStateOf(false) }
-    val date = dateText?.let(LocalDate::parse)
-    val upcoming = ExamSchedule.upcoming(exams, today)
-
-    Text(
-        if (ExamSchedule.isAutoActive(exams, today)) "El modo exámenes está activo por tus próximos exámenes."
-        else "El modo exámenes se activa solo ${ExamSchedule.WINDOW_DAYS} días antes de cada examen.",
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    upcoming.forEach { exam ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(exam.subject, style = MaterialTheme.typography.bodyLarge)
-                Text("${Dates.dayLabel(exam.date)} · ${ExamSchedule.countdown(exam, today)}",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            IconButton(onClick = { onRemove(exam) }) { Icon(Icons.Outlined.DeleteOutline, "Quitar examen de ${exam.subject}") }
-        }
-    }
-    OutlinedTextField(
-        value = subject, onValueChange = { subject = it.take(40) },
-        label = { Text("Materia") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = { picking = true }) {
-            Icon(Icons.Outlined.Event, null)
-            Spacer(Modifier.width(8.dp))
-            Text(date?.let(Dates::dayLabel) ?: "Elegir fecha")
-        }
-        Button(enabled = subject.isNotBlank() && date != null, onClick = {
-            if (date != null && onAdd(subject, date)) { subject = ""; dateText = null }
-        }) { Text("Guardar") }
-    }
-    if (picking) {
-        val state = rememberDatePickerState(
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcDate(utcTimeMillis) >= today
-            },
-        )
-        DatePickerDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { dateText = utcDate(it).toString() }
-                    picking = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancelar") } },
-        ) { DatePicker(state = state) }
-    }
-}
-
-private fun utcDate(millis: Long): LocalDate = kotlin.time.Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date

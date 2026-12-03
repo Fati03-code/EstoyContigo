@@ -25,19 +25,26 @@ class ExamsAndWeeklyTest {
         assertFalse(ExamSchedule.isAutoActive(exams, LocalDate(2026, 12, 1)))
         assertFalse(ExamSchedule.isAutoActive(exams, LocalDate(2026, 12, 10)))
         assertTrue(ExamSchedule.isActive(manual = true, exams = emptyList(), today = today))
+        val soon = listOf(ExamDate("Química", LocalDate(2026, 12, 9), daysBefore = 3))
+        assertFalse(ExamSchedule.isAutoActive(soon, today))
+        assertTrue(ExamSchedule.isAutoActive(soon, LocalDate(2026, 12, 6)))
     }
 
     @Test
     fun reminderMentionsNextExam() {
         val exams = listOf(ExamDate("Física", LocalDate(2026, 12, 3)), ExamDate("Cálculo", LocalDate(2026, 12, 20)))
-        assertEquals("Tu examen de Física es mañana. Respira.", ExamSchedule.reminderText(exams, today, "Respira."))
+        assertEquals(
+            "Tu examen de Física es mañana. Organiza tus pendientes y toca aquí para hacer una respiración antes de estudiar.",
+            ExamSchedule.reminderText(exams, today, "Respira."),
+        )
         assertEquals("Respira.", ExamSchedule.reminderText(exams.drop(1), today, "Respira."))
     }
 
     @Test
     fun examsSurviveEncoding() {
-        val exams = listOf(ExamDate("Cálculo diferencial", LocalDate(2026, 12, 9)), ExamDate("Física", LocalDate(2027, 1, 15)))
+        val exams = listOf(ExamDate("Cálculo diferencial", LocalDate(2026, 12, 9)), ExamDate("Física", LocalDate(2027, 1, 15), daysBefore = 3))
         assertEquals(exams, decodeExams(encodeExams(exams)))
+        assertEquals(listOf(ExamDate("Física", LocalDate(2027, 1, 15))), decodeExams("Física\u001F2027-01-15"))
         assertEquals(emptyList(), decodeExams(""))
     }
 

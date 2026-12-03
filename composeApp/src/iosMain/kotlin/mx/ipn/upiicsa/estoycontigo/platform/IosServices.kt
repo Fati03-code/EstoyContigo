@@ -312,7 +312,7 @@ class IosReminderScheduler : ReminderScheduler {
         setExamMode(false)
         val today = Dates.today()
         val days = ExamSchedule.upcoming(exams, today)
-            .flatMap { exam -> (ExamSchedule.WINDOW_DAYS downTo 0).map { exam.date.minus(DatePeriod(days = it)) } }
+            .flatMap { exam -> (exam.daysBefore downTo 0).map { exam.date.minus(DatePeriod(days = it)) } }
             .filter { it > today || (it == today && beforeExamHour()) }.distinct().sorted().take(EXAM_DAY_SLOTS)
         days.forEachIndexed { i, day ->
             schedule("$EXAM_DAY-$i", "Pausa de exámenes", ExamSchedule.reminderText(exams, day, examTips[i % examTips.size]),

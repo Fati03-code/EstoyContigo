@@ -199,11 +199,13 @@ internal fun decodeContacts(raw: String): List<TrustedContact> =
     }
 
 internal fun encodeExams(exams: List<ExamDate>): String =
-    exams.joinToString(ROW_SEP.toString()) { "${it.subject.replace(FIELD_SEP, ' ').replace(ROW_SEP, ' ')}$FIELD_SEP${it.date}" }
+    exams.joinToString(ROW_SEP.toString()) { "${it.subject.replace(FIELD_SEP, ' ').replace(ROW_SEP, ' ')}$FIELD_SEP${it.date}$FIELD_SEP${it.daysBefore}" }
 
 internal fun decodeExams(raw: String): List<ExamDate> =
     raw.split(ROW_SEP).mapNotNull { row ->
         val parts = row.split(FIELD_SEP)
-        if (parts.size != 2) return@mapNotNull null
-        runCatching { ExamDate(parts[0], LocalDate.parse(parts[1])) }.getOrNull()
+        if (parts.size !in 2..3) return@mapNotNull null
+        runCatching {
+            ExamDate(parts[0], LocalDate.parse(parts[1]), parts.getOrNull(2)?.toInt() ?: ExamDate.DEFAULT_DAYS_BEFORE)
+        }.getOrNull()
     }
