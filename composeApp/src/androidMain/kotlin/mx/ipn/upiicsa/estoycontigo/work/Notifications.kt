@@ -57,6 +57,15 @@ object Notifications {
         destination = "breathing",
     )
 
+    fun showWeeklySummary(context: Context, text: String) = show(
+        context,
+        id = 1005,
+        channel = CHANNEL_REMINDERS,
+        title = "Tu semana con Leono",
+        text = text,
+        destination = "history",
+    )
+
     private fun show(context: Context, id: Int, channel: String, title: String, text: String, destination: String) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             android.os.Build.VERSION.SDK_INT >= 33

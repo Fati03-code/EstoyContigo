@@ -21,6 +21,12 @@ import mx.ipn.upiicsa.estoycontigo.platform.LocationProvider
 import mx.ipn.upiicsa.estoycontigo.platform.MotionSensor
 import mx.ipn.upiicsa.estoycontigo.platform.PhotoStorage
 import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
+import mx.ipn.upiicsa.estoycontigo.platform.AppLocker
+import mx.ipn.upiicsa.estoycontigo.platform.DiaryExporter
+import mx.ipn.upiicsa.estoycontigo.platform.AmbientSound
+import mx.ipn.upiicsa.estoycontigo.platform.AndroidAppLocker
+import mx.ipn.upiicsa.estoycontigo.platform.AndroidDiaryExporter
+import mx.ipn.upiicsa.estoycontigo.platform.AndroidAmbientSound
 import mx.ipn.upiicsa.estoycontigo.platform.SyncScheduler
 import mx.ipn.upiicsa.estoycontigo.work.AndroidReminderScheduler
 import mx.ipn.upiicsa.estoycontigo.work.AndroidSyncScheduler
@@ -46,6 +52,9 @@ fun androidModule(context: Context) = module {
     single<ConnectivityMonitor> { AndroidConnectivityMonitor(context) }
     single<ExternalActions> { AndroidExternalActions(context) }
     single<Haptics> { AndroidHaptics(context) }
+    single<AppLocker> { AndroidAppLocker(context) }
+    single<DiaryExporter> { AndroidDiaryExporter(context) }
+    single<AmbientSound> { AndroidAmbientSound(context) }
     workerOf(::SyncWorker)
     workerOf(::DailyReminderWorker)
     workerOf(::MissingEntryWorker)

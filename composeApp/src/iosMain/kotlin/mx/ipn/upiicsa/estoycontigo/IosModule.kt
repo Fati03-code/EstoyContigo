@@ -13,6 +13,12 @@ import mx.ipn.upiicsa.estoycontigo.platform.Haptics
 import mx.ipn.upiicsa.estoycontigo.platform.IosConnectivityMonitor
 import mx.ipn.upiicsa.estoycontigo.platform.IosExternalActions
 import mx.ipn.upiicsa.estoycontigo.platform.IosHaptics
+import mx.ipn.upiicsa.estoycontigo.platform.AppLocker
+import mx.ipn.upiicsa.estoycontigo.platform.DiaryExporter
+import mx.ipn.upiicsa.estoycontigo.platform.AmbientSound
+import mx.ipn.upiicsa.estoycontigo.platform.IosAppLocker
+import mx.ipn.upiicsa.estoycontigo.platform.IosDiaryExporter
+import mx.ipn.upiicsa.estoycontigo.platform.IosAmbientSound
 import mx.ipn.upiicsa.estoycontigo.platform.IosLocationProvider
 import mx.ipn.upiicsa.estoycontigo.platform.IosMotionSensor
 import mx.ipn.upiicsa.estoycontigo.platform.IosPhotoStorage
@@ -38,4 +44,7 @@ val iosModule = module {
     single<ConnectivityMonitor> { IosConnectivityMonitor() }
     single<ExternalActions> { IosExternalActions() }
     single<Haptics> { IosHaptics() }
+    single<AppLocker> { IosAppLocker() }
+    single<DiaryExporter> { IosDiaryExporter() }
+    single<AmbientSound> { IosAmbientSound() }
 }

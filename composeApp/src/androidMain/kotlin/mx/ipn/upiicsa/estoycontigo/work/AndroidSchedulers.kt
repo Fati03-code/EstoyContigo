@@ -88,6 +88,16 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
         }
     }
 
+    override fun refreshExamReminders(active: Boolean) {
+        if (active) ReminderAlarms.schedule(context, ReminderKind.EXAM, ReminderAlarms.EXAM_HOUR, ReminderAlarms.EXAM_MINUTE)
+        else ReminderAlarms.cancel(context, ReminderKind.EXAM)
+    }
+
+    override fun setWeeklySummary(enabled: Boolean) {
+        if (enabled) ReminderAlarms.schedule(context, ReminderKind.WEEKLY, ReminderAlarms.WEEKLY_HOUR, 0, java.time.DayOfWeek.SUNDAY)
+        else ReminderAlarms.cancel(context, ReminderKind.WEEKLY)
+    }
+
     override fun requestExactTiming() {
         if (Build.VERSION.SDK_INT < 31) return
         if (context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) return

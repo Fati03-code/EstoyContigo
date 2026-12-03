@@ -298,7 +298,20 @@ class IosReminderScheduler : ReminderScheduler {
         }
     }
 
+    override fun setWeeklySummary(enabled: Boolean) {
+        center.removePendingNotificationRequestsWithIdentifiers(listOf(WEEKLY))
+        if (!enabled) return
+        val content = UNMutableNotificationContent().apply {
+            setTitle("Tu semana con Leono")
+            setBody("Leono preparó el resumen de tu semana. Consúltalo en Mi diario.")
+        }
+        val components = NSDateComponents().apply { weekday = 1; hour = 19; minute = 0 }
+        val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = true)
+        center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(WEEKLY, content, trigger), null)
+    }
+
     private companion object {
+        const val WEEKLY = "weekly-summary"
         const val DAILY = "daily-reminder"
         const val MISSING = "missing-entry"
         const val EXAM = "exam-tip"

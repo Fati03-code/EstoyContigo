@@ -9,6 +9,7 @@ android-targetSdk = "36"
 androidx-activity = "1.11.0"
 androidx-core = "1.17.0"
 androidx-work = "2.10.5"
+androidx-biometric = "1.1.0"
 androidx-room = "2.8.4"
 androidx-sqlite = "2.6.2"
 androidx-datastore = "1.1.7"
@@ -29,6 +30,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "androidx-biometric" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidx-exifinterface" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "androidx-room" }

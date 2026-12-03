@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.work
 
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.ExamSchedule
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -54,8 +55,9 @@ class ExamModeWorker(
     private val prefs: PreferencesStore,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        if (prefs.currentSettings().examMode) {
-            Notifications.showExamTip(applicationContext, EXAM_TIPS.random())
+        val s = prefs.currentSettings()
+        if (ExamSchedule.isActive(s.examMode, s.exams, Dates.today())) {
+            Notifications.showExamTip(applicationContext, ExamSchedule.reminderText(s.exams, Dates.today(), EXAM_TIPS.random()))
         }
         return Result.success()
     }

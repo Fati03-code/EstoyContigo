@@ -3,6 +3,7 @@ package mx.ipn.upiicsa.estoycontigo.platform
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import mx.ipn.upiicsa.estoycontigo.domain.model.GeoPoint
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.DiaryReport
 
 /** Guarda fotos comprimidas en el almacenamiento privado de la app. */
 interface PhotoStorage {
@@ -42,6 +43,27 @@ interface ReminderScheduler {
     fun setExamMode(enabled: Boolean)
     /** Pide al sistema permiso para avisos a la hora exacta, si hace falta. */
     fun requestExactTiming() = Unit
+    /** Reprograma el aviso de exámenes sin mostrar uno inmediato (al cambiar las fechas de exámenes). */
+    fun refreshExamReminders(active: Boolean) = setExamMode(active)
+    /** Resumen semanal de Leono, los domingos a las 19:00. */
+    fun setWeeklySummary(enabled: Boolean) = Unit
+}
+
+/** Bloqueo de la app con la huella, el rostro o el PIN/patrón del teléfono. */
+interface AppLocker {
+    val isAvailable: Boolean
+    suspend fun authenticate(): Boolean
+}
+
+/** Exporta el diario (PDF en Android) y abre el menú para compartirlo. */
+interface DiaryExporter {
+    suspend fun share(report: DiaryReport): Boolean
+}
+
+/** Sonido ambiental en bucle durante la respiración. */
+interface AmbientSound {
+    fun play(name: String, bytes: ByteArray)
+    fun stop()
 }
 
 interface SyncScheduler {
