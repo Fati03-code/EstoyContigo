@@ -296,8 +296,9 @@ class IosReminderScheduler : ReminderScheduler {
         if (!enabled) return
         val dayMs = 86_400_000L
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val first = if (beforeExamHour()) 0 else 1
         repeat(EXAM_DAYS) { i ->
-            val date = kotlin.time.Instant.fromEpochMilliseconds(now + (i + 1) * dayMs)
+            val date = kotlin.time.Instant.fromEpochMilliseconds(now + (i + first) * dayMs)
                 .toLocalDateTime(TimeZone.currentSystemDefault())
             schedule("$EXAM-$i", "Pausa de exámenes", examTips[i % examTips.size], 12, 30, repeats = false,
                 day = date.dayOfMonth, month = date.monthNumber)
@@ -312,11 +313,17 @@ class IosReminderScheduler : ReminderScheduler {
         val today = Dates.today()
         val days = ExamSchedule.upcoming(exams, today)
             .flatMap { exam -> (ExamSchedule.WINDOW_DAYS downTo 0).map { exam.date.minus(DatePeriod(days = it)) } }
-            .filter { it > today }.distinct().sorted().take(EXAM_DAY_SLOTS)
+            .filter { it > today || (it == today && beforeExamHour()) }.distinct().sorted().take(EXAM_DAY_SLOTS)
         days.forEachIndexed { i, day ->
             schedule("$EXAM_DAY-$i", "Pausa de exámenes", ExamSchedule.reminderText(exams, day, examTips[i % examTips.size]),
                 12, 30, repeats = false, day = day.day, month = day.month.number)
         }
+    }
+
+    /** El aviso de exámenes de hoy aún puede programarse si no han dado las 12:30. */
+    private fun beforeExamHour(): Boolean {
+        val t = kotlin.time.Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
+        return t.hour * 60 + t.minute < 12 * 60 + 30
     }
 
     override fun setWeeklySummary(enabled: Boolean) {
