@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 
+import kotlinx.coroutines.flow.filterNotNull
 import mx.ipn.upiicsa.estoycontigo.ui.util.QuickMood
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
 import mx.ipn.upiicsa.estoycontigo.platform.ReminderScheduler
@@ -133,9 +134,11 @@ class MoodViewModel(
     fun reset() = _state.update { MoodUiState() }
 
     init {
-        quickMood.emotion.value?.let { e ->
-            quickMood.emotion.value = null
-            selectEmotion(e)
+        viewModelScope.launch {
+            quickMood.emotion.filterNotNull().collect { e ->
+                quickMood.emotion.value = null
+                selectEmotion(e)
+            }
         }
     }
 
