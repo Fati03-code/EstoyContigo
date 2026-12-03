@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import kotlinx.datetime.LocalDate
+import mx.ipn.upiicsa.estoycontigo.domain.model.ExamDate
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -42,6 +44,10 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         val trustedName = stringPreferencesKey("trusted_contact_name")
         val trustedPhone = stringPreferencesKey("trusted_contact_phone")
         val trustedList = stringPreferencesKey("trusted_contacts")
+        val exams = stringPreferencesKey("exam_dates")
+        val weeklySummary = booleanPreferencesKey("weekly_summary")
+        val appLock = booleanPreferencesKey("app_lock")
+        val ambientSound = stringPreferencesKey("ambient_sound")
         val missingEnabled = booleanPreferencesKey("missing_reminder_enabled")
         val missingHour = intPreferencesKey("missing_reminder_hour")
         val missingMinute = intPreferencesKey("missing_reminder_minute")
@@ -78,6 +84,10 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
             missingReminderMinute = p[Keys.missingMinute] ?: 0,
             notificationPromptShown = p[Keys.notificationPromptShown] ?: false,
             trustedContacts = p[Keys.trustedList]?.let(::decodeContacts) ?: legacyContact(p),
+            exams = p[Keys.exams]?.let(::decodeExams) ?: emptyList(),
+            weeklySummary = p[Keys.weeklySummary] ?: false,
+            appLock = p[Keys.appLock] ?: false,
+            ambientSound = p[Keys.ambientSound] ?: "",
             lastSyncAt = p[Keys.lastSyncAt] ?: 0L,
             userName = p[Keys.userName] ?: "",
             loggedIn = p[Keys.loggedIn] ?: !p[Keys.authUid].isNullOrBlank(),
@@ -122,6 +132,11 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         it.remove(Keys.trustedName)
         it.remove(Keys.trustedPhone)
     }
+
+    suspend fun setExams(exams: List<ExamDate>) = dataStore.edit { it[Keys.exams] = encodeExams(exams) }
+    suspend fun setWeeklySummary(enabled: Boolean) = dataStore.edit { it[Keys.weeklySummary] = enabled }
+    suspend fun setAppLock(enabled: Boolean) = dataStore.edit { it[Keys.appLock] = enabled }
+    suspend fun setAmbientSound(name: String) = dataStore.edit { it[Keys.ambientSound] = name }
 
     private fun legacyContact(p: Preferences): List<TrustedContact> {
         val phone = p[Keys.trustedPhone].orEmpty()
@@ -181,4 +196,14 @@ internal fun decodeContacts(raw: String): List<TrustedContact> =
     raw.split(ROW_SEP).mapNotNull { row ->
         val parts = row.split(FIELD_SEP)
         if (parts.size == 2 && parts[1].isNotBlank()) TrustedContact(parts[0], parts[1]) else null
+    }
+
+internal fun encodeExams(exams: List<ExamDate>): String =
+    exams.joinToString(ROW_SEP.toString()) { "${it.subject.replace(FIELD_SEP, ' ').replace(ROW_SEP, ' ')}$FIELD_SEP${it.date}" }
+
+internal fun decodeExams(raw: String): List<ExamDate> =
+    raw.split(ROW_SEP).mapNotNull { row ->
+        val parts = row.split(FIELD_SEP)
+        if (parts.size != 2) return@mapNotNull null
+        runCatching { ExamDate(parts[0], LocalDate.parse(parts[1])) }.getOrNull()
     }
