@@ -39,7 +39,7 @@ class IosAmbientSound : AmbientSound {
         val data = bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
         player = AVAudioPlayer(data = data, error = null).apply {
             numberOfLoops = -1
-            volume = 0.6f
+            volume = 0.3f
             prepareToPlay()
             play()
         }

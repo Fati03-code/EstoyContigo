@@ -146,7 +146,7 @@ class AndroidAmbientSound(private val context: Context) : AmbientSound {
             MediaPlayer().apply {
                 setDataSource(file.absolutePath)
                 isLooping = true
-                setVolume(0.6f, 0.6f)
+                setVolume(0.3f, 0.3f)
                 prepare()
                 start()
             }
