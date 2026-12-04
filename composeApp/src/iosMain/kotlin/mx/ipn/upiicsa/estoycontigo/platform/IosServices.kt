@@ -110,6 +110,19 @@ class IosPhotoStorage : PhotoStorage {
         NSData.dataWithContentsOfFile(path.removePrefix("file://"))?.toByteArray()
     }
 
+    override suspend fun readForBackup(path: String, maxBytes: Int): ByteArray? {
+        val original = readBytes(path) ?: return null
+        if (original.size <= maxBytes) return original
+        val image = platform.UIKit.UIImage.imageWithData(original.toNSData()) ?: return original
+        var side = 1280.0
+        var bytes = image.compressedJpeg(side, 0.6) ?: return original
+        while (bytes.size > maxBytes && side >= 320.0) {
+            side *= 0.75
+            bytes = image.compressedJpeg(side, 0.6) ?: break
+        }
+        return bytes
+    }
+
     override suspend fun save(fileName: String, bytes: ByteArray): String = withContext(Dispatchers.IO) {
         val path = "$dir/$fileName"
         bytes.toNSData().writeToFile(path, atomically = true)

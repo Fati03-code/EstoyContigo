@@ -146,7 +146,7 @@ private fun topViewController(): UIViewController? {
 
 /** Redimensiona a máx. 1280 px y normaliza la orientación; el JPEG resultante no incluye metadatos GPS/EXIF. */
 @OptIn(ExperimentalForeignApi::class)
-private fun UIImage.compressedJpeg(maxSide: Double = 1280.0): ByteArray? {
+internal fun UIImage.compressedJpeg(maxSide: Double = 1280.0, quality: Double = 0.8): ByteArray? {
     val (w, h) = size.useContents { width to height }
     val scale = minOf(1.0, maxSide / max(w, h))
     val target = CGSizeMake(w * scale, h * scale)
@@ -154,7 +154,7 @@ private fun UIImage.compressedJpeg(maxSide: Double = 1280.0): ByteArray? {
     val resized = UIGraphicsImageRenderer(target, format).imageWithActions { _ ->
         drawInRect(CGRectMake(0.0, 0.0, w * scale, h * scale))
     }
-    return UIImageJPEGRepresentation(resized, 0.8)?.toByteArray()
+    return UIImageJPEGRepresentation(resized, quality)?.toByteArray()
 }
 
 private class PickerDelegate(private val onImage: (UIImage?) -> Unit) :
