@@ -19,7 +19,7 @@ sealed interface SyncResult {
 }
 
 /**
- * Cola Queue & Sync: sube a Firestore/Storage los registros con isSynced = false
+ * Cola Queue & Sync: sube a Firestore (texto y foto) los registros con isSynced = false
  * y los marca como sincronizados (verde). Es idempotente: se puede llamar varias veces.
  */
 class SyncManager(
@@ -112,7 +112,7 @@ class SyncManager(
     private suspend fun uploadPhotoIfNeeded(entry: MoodEntryEntity, uid: String, token: String): String? {
         entry.photoRemotePath?.let { return it }
         val local = entry.photoPath ?: return null
-        val bytes = photos.readBytes(local) ?: return null
+        val bytes = photos.readForBackup(local, StorageApi.MAX_PHOTO_BYTES) ?: return null
         return storage.uploadPhoto(token, storage.photoPath(uid, entry.id), bytes)
     }
 

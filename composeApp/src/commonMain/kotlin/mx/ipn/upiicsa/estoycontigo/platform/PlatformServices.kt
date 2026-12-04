@@ -12,6 +12,8 @@ interface PhotoStorage {
     suspend fun save(fileName: String, bytes: ByteArray): String
     suspend fun delete(path: String)
     suspend fun deleteAll()
+    /** Bytes de la foto para el respaldo, reducidos si es necesario para no pasar de [maxBytes]. */
+    suspend fun readForBackup(path: String, maxBytes: Int): ByteArray? = readBytes(path)
 }
 
 /** Acelerómetro: agitar para registrar y nivel de movimiento durante la respiración. */

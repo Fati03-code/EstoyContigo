@@ -1,5 +1,5 @@
 rules_version = '2';
-// Cada estudiante solo puede leer y escribir sus propios registros de ánimo.
+// Cada estudiante solo puede leer y escribir sus propios registros de ánimo y fotos.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/moods/{moodId} {
@@ -20,6 +20,16 @@ service cloud.firestore {
         && (!('otherReason' in request.resource.data)
             || (request.resource.data.otherReason is string
                 && request.resource.data.otherReason.size() <= 80));
+    }
+    // Fotos del diario como bytes (plan Spark, sin Cloud Storage).
+    match /users/{uid}/photos/{photoId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'size'])
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 1000000
+        && request.resource.data.size is int;
     }
     // Todo lo demás está denegado por defecto.
     match /{document=**} {

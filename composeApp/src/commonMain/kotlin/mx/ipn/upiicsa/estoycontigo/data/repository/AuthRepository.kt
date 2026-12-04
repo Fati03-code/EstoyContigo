@@ -47,8 +47,11 @@ class AuthRepository(
         return runCloud {
             val r = api.signIn(mail, password)
             prefs.saveSession(AuthSession(r.localId, r.email ?: mail, r.idToken, r.refreshToken, expiry(r.expiresIn)))
-            val name = r.displayName?.takeIf { it.isNotBlank() }
-                ?: prefs.currentSettings().userName.ifBlank { mail.substringBefore('@') }
+            val remoteName = r.displayName?.trim().orEmpty()
+            val localName = prefs.currentSettings().userName.trim()
+            val name = remoteName.ifBlank { localName.ifBlank { mail.substringBefore('@') } }
+            // Cuentas creadas sin nombre en Firebase: se guarda el del teléfono para otros dispositivos.
+            if (remoteName.isBlank() && localName.isNotBlank()) runCatching { api.updateDisplayName(r.idToken, localName) }
             prefs.setLoggedIn(true, name)
             name
         }

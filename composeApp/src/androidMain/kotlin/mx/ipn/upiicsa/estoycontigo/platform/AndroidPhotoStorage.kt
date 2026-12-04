@@ -32,6 +32,23 @@ class AndroidPhotoStorage(context: Context) : PhotoStorage {
         withContext(Dispatchers.IO) { dir.listFiles()?.forEach { it.delete() } }
     }
 
+    override suspend fun readForBackup(path: String, maxBytes: Int): ByteArray? = withContext(Dispatchers.IO) {
+        val original = readBytes(path) ?: return@withContext null
+        if (original.size <= maxBytes) return@withContext original
+        var bitmap = BitmapFactory.decodeByteArray(original, 0, original.size) ?: return@withContext original
+        var bytes = bitmap.toJpeg(70)
+        while (bytes.size > maxBytes && bitmap.width >= 320) {
+            bitmap = Bitmap.createScaledBitmap(bitmap, bitmap.width * 3 / 4, bitmap.height * 3 / 4, true)
+            bytes = bitmap.toJpeg(60)
+        }
+        bytes
+    }
+
+    private fun Bitmap.toJpeg(quality: Int): ByteArray = ByteArrayOutputStream().use { out ->
+        compress(Bitmap.CompressFormat.JPEG, quality, out)
+        out.toByteArray()
+    }
+
     /** Reduce la foto a máx. 1280 px, corrige orientación EXIF y elimina metadatos (incl. GPS). */
     suspend fun compressFrom(source: File, fileName: String): String? = withContext(Dispatchers.IO) {
         if (!source.exists() || source.length() == 0L) return@withContext null
