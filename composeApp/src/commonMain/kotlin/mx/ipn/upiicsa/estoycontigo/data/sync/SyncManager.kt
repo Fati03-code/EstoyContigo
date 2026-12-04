@@ -89,6 +89,7 @@ class SyncManager(
                 photoPath = localPhoto,
                 photoRemotePath = doc.photoPath,
                 isSynced = true,
+                otherReason = doc.otherReason,
             )
         }
         dao.upsertAll(restored)
@@ -124,5 +125,6 @@ class SyncManager(
         createdAt = createdAt,
         updatedAt = updatedAt,
         photoPath = remotePhoto,
+        otherReason = otherReason,
     )
 }

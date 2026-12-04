@@ -2,6 +2,7 @@ package mx.ipn.upiicsa.estoycontigo.domain.usecase
 
 import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodDraft
+import mx.ipn.upiicsa.estoycontigo.domain.model.MoodTag
 
 sealed interface ValidationResult {
     data object Valid : ValidationResult
@@ -12,13 +13,17 @@ object MoodValidator {
     const val FIELD_EMOTION = "emotion"
     const val FIELD_INTENSITY = "intensity"
     const val FIELD_NOTE = "note"
+    const val FIELD_OTHER = "other"
     const val NOTE_MAX_LENGTH = 500
+    const val OTHER_MAX_LENGTH = 80
 
     fun validate(draft: MoodDraft): ValidationResult {
         val errors = buildMap {
             if (draft.emotion == null) put(FIELD_EMOTION, "Elige cómo te sientes para poder guardar")
             if (draft.intensity !in Intensity.MIN..Intensity.MAX) put(FIELD_INTENSITY, "La intensidad debe estar entre 1 y 5")
             if (draft.note.length > NOTE_MAX_LENGTH) put(FIELD_NOTE, "Máximo $NOTE_MAX_LENGTH caracteres")
+            if (MoodTag.OTRO in draft.tags && draft.otherReason.isBlank()) put(FIELD_OTHER, "Escribe qué otra cosa te hace sentir así")
+            if (draft.otherReason.length > OTHER_MAX_LENGTH) put(FIELD_OTHER, "Máximo $OTHER_MAX_LENGTH caracteres")
         }
         return if (errors.isEmpty()) ValidationResult.Valid else ValidationResult.Invalid(errors)
     }
@@ -50,5 +55,8 @@ object CredentialsValidator {
         return if (errors.isEmpty()) ValidationResult.Valid else ValidationResult.Invalid(errors)
     }
 
-    fun isValidPhone(phone: String): Boolean = phone.filter { it.isDigit() }.length in 8..15
+    const val PHONE_DIGITS = 10
+
+    fun isValidPhone(phone: String): Boolean =
+        phone.all { it.isDigit() || it == ' ' } && phone.count { it.isDigit() } == PHONE_DIGITS
 }

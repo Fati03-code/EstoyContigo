@@ -24,6 +24,7 @@ private fun MoodEntryEntity.toDomain(mapped: Emotion, intensity: Int): MoodEntry
     createdAt = createdAt,
     photoPath = photoPath,
     syncState = if (isSynced) SyncState.SYNCED else SyncState.PENDING,
+    otherReason = otherReason,
 )
 
 fun SupportServiceEntity.toDomain(): SupportService = SupportService(

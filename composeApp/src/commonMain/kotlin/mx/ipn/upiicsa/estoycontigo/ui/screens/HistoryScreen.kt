@@ -289,6 +289,11 @@ internal fun EntryCard(entry: MoodEntry, onDelete: (() -> Unit)? = null) {
                     if (entry.tags.size > 3) Text("+${entry.tags.size - 3}", style = MaterialTheme.typography.labelMedium)
                 }
             }
+            if (entry.otherReason.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text("Otra cosa: ${entry.otherReason}", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (entry.note.isNotBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Text(entry.note, style = MaterialTheme.typography.bodyMedium)

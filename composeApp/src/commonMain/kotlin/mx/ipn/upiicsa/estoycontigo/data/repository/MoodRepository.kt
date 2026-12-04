@@ -45,6 +45,7 @@ class MoodRepository(
             updatedAt = now,
             photoPath = draft.photoPath,
             isSynced = false,
+            otherReason = if (MoodTag.OTRO in draft.tags) draft.otherReason.trim() else "",
         )
         dao.upsert(entity)
         syncScheduler.requestSync()

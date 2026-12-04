@@ -128,7 +128,10 @@ fun MoodScreen(
             }
 
             s.emotion?.let { emotion ->
-                ReasonSummary(emotion, s.tags, onEdit = { showReasons = true })
+                ReasonSummary(emotion, s.tags, s.otherReason, onEdit = { showReasons = true })
+                s.errors[MoodValidator.FIELD_OTHER]?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
                 IntensitySlider(emotion, s.intensity, vm::setIntensity)
             }
 
@@ -179,7 +182,7 @@ fun MoodScreen(
 
     val selected = s.emotion
     if (showReasons && selected != null) {
-        ReasonSheet(selected, s.tags, onToggle = vm::toggleTag, onDismiss = { showReasons = false }, onCrisis = onCrisis)
+        ReasonSheet(selected, s.tags, s.otherReason, onOtherChange = vm::setOtherReason, otherError = s.errors[MoodValidator.FIELD_OTHER], onToggle = vm::toggleTag, onDismiss = { showReasons = false }, onCrisis = onCrisis)
     }
 
     if (showCameraRationale) {
@@ -268,14 +271,14 @@ private fun SavedView(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReasonSummary(emotion: Emotion, tags: Set<MoodTag>, onEdit: () -> Unit) {
+private fun ReasonSummary(emotion: Emotion, tags: Set<MoodTag>, otherReason: String, onEdit: () -> Unit) {
     val c = emotion.colors(AppTheme.extra.isDark)
     InfoCard(container = c.container, onClick = onEdit) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Te sientes ${emotion.label.lowercase()}", style = MaterialTheme.typography.titleMedium, color = c.onContainer)
             Text(
                 if (tags.isEmpty()) "Toca aquí para elegir por qué y ver consejos de Leono."
-                else "Por: " + tags.sortedBy { it.ordinal }.joinToString { it.labelFor(emotion).lowercase() },
+                else "Por: " + tags.sortedBy { it.ordinal }.joinToString { if (it == MoodTag.OTRO && otherReason.isNotBlank()) otherReason.trim() else it.labelFor(emotion).lowercase() },
                 style = MaterialTheme.typography.bodyMedium, color = c.onContainer,
             )
             Text("Cambiar motivo y ver consejos", style = MaterialTheme.typography.labelLarge, color = c.onContainer)
@@ -314,6 +317,9 @@ private fun IntensitySlider(emotion: Emotion, value: Int, onChange: (Int) -> Uni
 private fun ReasonSheet(
     emotion: Emotion,
     tags: Set<MoodTag>,
+    otherReason: String,
+    onOtherChange: (String) -> Unit,
+    otherError: String?,
     onToggle: (MoodTag) -> Unit,
     onDismiss: () -> Unit,
     onCrisis: () -> Unit,
@@ -336,6 +342,16 @@ private fun ReasonSheet(
                 MoodTag.forEmotion(emotion).forEach { tag ->
                     SelectableChipRow(tag.labelFor(emotion), selected = tag in tags, onClick = { onToggle(tag) })
                 }
+            }
+            if (MoodTag.OTRO in tags) {
+                OutlinedTextField(
+                    value = otherReason, onValueChange = onOtherChange,
+                    label = { Text("¿Qué otra cosa?") },
+                    placeholder = { Text("Escríbelo con tus palabras") },
+                    isError = otherError != null,
+                    supportingText = { Text(otherError ?: "${otherReason.length}/${MoodValidator.OTHER_MAX_LENGTH}") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             TipsCard(emotion, CopingTips.tipsFor(emotion, tags))
             OutlinedButton(

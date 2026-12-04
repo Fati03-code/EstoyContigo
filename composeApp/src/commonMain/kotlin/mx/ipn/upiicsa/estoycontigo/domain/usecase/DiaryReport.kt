@@ -3,6 +3,7 @@ package mx.ipn.upiicsa.estoycontigo.domain.usecase
 import kotlinx.datetime.LocalDate
 import mx.ipn.upiicsa.estoycontigo.domain.model.Intensity
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodEntry
+import mx.ipn.upiicsa.estoycontigo.domain.model.MoodTag
 
 /** Contenido del diario para exportarlo (PDF en Android). No incluye fotos. */
 data class DiaryReport(val title: String, val subtitle: String, val days: List<Day>) {
@@ -26,7 +27,9 @@ data class DiaryReport(val title: String, val subtitle: String, val days: List<D
                     Item(
                         time = time(e.createdAt),
                         headline = "${e.emotion.label} · intensidad ${Intensity.label(e.intensity).lowercase()}",
-                        reasons = e.tags.joinToString(", ") { it.labelFor(e.emotion) },
+                        reasons = e.tags.joinToString(", ") {
+                            if (it == MoodTag.OTRO && e.otherReason.isNotBlank()) "Otra cosa: ${e.otherReason}" else it.labelFor(e.emotion)
+                        },
                         note = e.note.trim(),
                     )
                 })

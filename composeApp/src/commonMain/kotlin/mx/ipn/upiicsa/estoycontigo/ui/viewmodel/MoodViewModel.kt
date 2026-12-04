@@ -32,6 +32,7 @@ data class MoodUiState(
     val note: String = "",
     val tags: Set<MoodTag> = emptySet(),
     val photoPath: String? = null,
+    val otherReason: String = "",
     val errors: Map<String, String> = emptyMap(),
     val isSaving: Boolean = false,
     val saved: SavedOutcome? = null,
@@ -59,6 +60,7 @@ class MoodViewModel(
             note = handle.get<String>(K_NOTE) ?: "",
             tags = MoodTag.parse(handle.get<String>(K_TAGS) ?: ""),
             photoPath = handle.get<String>(K_PHOTO),
+            otherReason = handle.get<String>(K_OTHER) ?: "",
         ),
     )
     val state: StateFlow<MoodUiState> = _state.asStateFlow()
@@ -83,10 +85,16 @@ class MoodViewModel(
         _state.update { it.copy(note = trimmed, errors = it.errors - MoodValidator.FIELD_NOTE) }
     }
 
+    fun setOtherReason(v: String) {
+        val text = v.take(MoodValidator.OTHER_MAX_LENGTH)
+        handle[K_OTHER] = text
+        _state.update { it.copy(otherReason = text, errors = it.errors - MoodValidator.FIELD_OTHER) }
+    }
+
     fun toggleTag(tag: MoodTag) {
         val tags = _state.value.tags.let { if (tag in it) it - tag else it + tag }
         handle[K_TAGS] = MoodTag.toCsv(tags)
-        _state.update { it.copy(tags = tags) }
+        _state.update { it.copy(tags = tags, errors = if (MoodTag.OTRO in tags) it.errors else it.errors - MoodValidator.FIELD_OTHER) }
     }
 
     fun setPhoto(path: String?) {
@@ -107,7 +115,7 @@ class MoodViewModel(
     fun save() {
         val s = _state.value
         if (s.isSaving) return
-        val draft = MoodDraft(s.emotion, s.intensity, s.note, s.tags, s.photoPath)
+        val draft = MoodDraft(s.emotion, s.intensity, s.note, s.tags, s.photoPath, s.otherReason)
         val validation = MoodValidator.validate(draft)
         if (validation is ValidationResult.Invalid) {
             _state.update { it.copy(errors = validation.errors) }
@@ -117,11 +125,11 @@ class MoodViewModel(
         viewModelScope.launch {
             val recent = repository.recent(5)
             repository.save(draft).onSuccess { entry ->
-                val risk = RiskDetector.evaluate(entry.note, listOf(entry) + recent)
+                val risk = RiskDetector.evaluate("${entry.note} ${entry.otherReason}", listOf(entry) + recent)
                 prefs.currentSettings().takeIf { it.missingReminderEnabled }?.let {
                     reminders.refreshMissingEntry(it.missingReminderHour, it.missingReminderMinute, registeredToday = true)
                 }
-                listOf(K_EMOTION, K_INTENSITY, K_NOTE, K_TAGS, K_PHOTO).forEach { handle.remove<Any>(it) }
+                listOf(K_EMOTION, K_INTENSITY, K_NOTE, K_TAGS, K_PHOTO, K_OTHER).forEach { handle.remove<Any>(it) }
                 _state.update {
                     MoodUiState(saved = SavedOutcome(risk, InterventionCatalog.recommendedFor(entry.emotion), entry.emotion, CopingTips.tipsFor(entry.emotion, entry.tags)))
                 }
@@ -148,5 +156,6 @@ class MoodViewModel(
         const val K_NOTE = "note"
         const val K_TAGS = "tags"
         const val K_PHOTO = "photo"
+        const val K_OTHER = "other"
     }
 }

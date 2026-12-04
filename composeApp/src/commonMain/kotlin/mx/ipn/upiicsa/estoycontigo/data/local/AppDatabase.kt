@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -12,7 +13,9 @@ import mx.ipn.upiicsa.estoycontigo.data.local.dao.MoodDao
 import mx.ipn.upiicsa.estoycontigo.data.local.entity.MoodEntryEntity
 import mx.ipn.upiicsa.estoycontigo.data.local.entity.SupportServiceEntity
 
-@Database(entities = [MoodEntryEntity::class, SupportServiceEntity::class], version = 1, exportSchema = true)
+@Database(entities = [MoodEntryEntity::class, SupportServiceEntity::class], version = 2, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun moodDao(): MoodDao

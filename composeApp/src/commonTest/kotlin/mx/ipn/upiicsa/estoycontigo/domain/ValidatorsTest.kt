@@ -2,6 +2,7 @@ package mx.ipn.upiicsa.estoycontigo.domain
 
 import mx.ipn.upiicsa.estoycontigo.domain.model.Emotion
 import mx.ipn.upiicsa.estoycontigo.domain.model.MoodDraft
+import mx.ipn.upiicsa.estoycontigo.domain.model.MoodTag
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.CredentialsValidator
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.MoodValidator
 import mx.ipn.upiicsa.estoycontigo.domain.usecase.ValidationResult
@@ -47,7 +48,18 @@ class ValidatorsTest {
 
     @Test fun phoneValidation() {
         assertTrue(CredentialsValidator.isValidPhone("55 1234 5678"))
+        assertTrue(CredentialsValidator.isValidPhone("5512345678"))
         assertFalse(CredentialsValidator.isValidPhone("123"))
+        assertFalse(CredentialsValidator.isValidPhone("551234567"))
+        assertFalse(CredentialsValidator.isValidPhone("55123456789"))
+        assertFalse(CredentialsValidator.isValidPhone("+525512345678"))
+    }
+
+    @Test fun otherReasonRequiredWhenOtherSelected() {
+        val other = MoodDraft(Emotion.MAL, 3, "", setOf(MoodTag.OTRO), null, otherReason = " ")
+        val r = assertIs<ValidationResult.Invalid>(MoodValidator.validate(other))
+        assertTrue(MoodValidator.FIELD_OTHER in r.errors)
+        assertEquals(ValidationResult.Valid, MoodValidator.validate(other.copy(otherReason = "Problemas con mi beca")))
     }
 
     @Test fun signUpRequiresName() {

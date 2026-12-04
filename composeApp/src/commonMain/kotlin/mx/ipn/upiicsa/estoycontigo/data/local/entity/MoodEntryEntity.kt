@@ -1,5 +1,6 @@
 package mx.ipn.upiicsa.estoycontigo.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -19,4 +20,5 @@ data class MoodEntryEntity(
     val photoRemotePath: String? = null,
     val isSynced: Boolean = false,
     val isDeleted: Boolean = false,
+    @ColumnInfo(defaultValue = "") val otherReason: String = "",
 )

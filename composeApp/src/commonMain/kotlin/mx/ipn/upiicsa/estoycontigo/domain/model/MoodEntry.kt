@@ -11,6 +11,7 @@ data class MoodEntry(
     val createdAt: Long,
     val photoPath: String?,
     val syncState: SyncState,
+    val otherReason: String = "",
 )
 
 data class MoodDraft(
@@ -19,4 +20,5 @@ data class MoodDraft(
     val note: String,
     val tags: Set<MoodTag>,
     val photoPath: String?,
+    val otherReason: String = "",
 )

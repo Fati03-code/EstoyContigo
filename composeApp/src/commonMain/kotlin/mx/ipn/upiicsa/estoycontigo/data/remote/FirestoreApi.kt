@@ -66,6 +66,7 @@ object FirestoreMapper {
             putJsonObject("intensity") { put("integerValue", doc.intensity.toString()) }
             putJsonObject("note") { put("stringValue", doc.note) }
             putJsonObject("tags") { put("stringValue", doc.tags) }
+            putJsonObject("otherReason") { put("stringValue", doc.otherReason) }
             putJsonObject("createdAt") { put("integerValue", doc.createdAt.toString()) }
             putJsonObject("updatedAt") { put("integerValue", doc.updatedAt.toString()) }
             if (doc.photoPath != null) putJsonObject("photoPath") { put("stringValue", doc.photoPath) }
@@ -86,6 +87,7 @@ object FirestoreMapper {
             createdAt = long("createdAt") ?: 0L,
             updatedAt = long("updatedAt") ?: 0L,
             photoPath = str("photoPath"),
+            otherReason = str("otherReason") ?: "",
         )
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.ipn.upiicsa.estoycontigo.domain.usecase.CredentialsValidator
 import mx.ipn.upiicsa.estoycontigo.domain.model.TrustedContact
 import mx.ipn.upiicsa.estoycontigo.ui.components.InfoCard
 import mx.ipn.upiicsa.estoycontigo.ui.components.SectionTitle
@@ -66,8 +67,18 @@ fun TrustedContactsScreen(onBack: () -> Unit, vm: SettingsViewModel = koinViewMo
             SectionTitle(if (contacts.isEmpty()) "Agregar contacto" else "Agregar otro contacto")
             OutlinedTextField(name, { name = it }, label = { Text("Nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
-                phone, { phone = it; phoneError = false }, label = { Text("Teléfono") }, singleLine = true,
-                isError = phoneError, supportingText = if (phoneError) { { Text("Escribe un teléfono válido (10 dígitos)") } } else null,
+                phone, { phone = it.filter(Char::isDigit).take(CredentialsValidator.PHONE_DIGITS); phoneError = false },
+                label = { Text("Teléfono (10 dígitos)") }, singleLine = true,
+                isError = phoneError,
+                supportingText = {
+                    val missing = CredentialsValidator.PHONE_DIGITS - phone.length
+                    Text(when {
+                        phoneError -> "El teléfono debe tener 10 dígitos"
+                        phone.isEmpty() -> "Escribe los 10 dígitos, sin espacios"
+                        missing > 0 -> if (missing == 1) "Falta 1 dígito" else "Faltan $missing dígitos"
+                        else -> "Teléfono completo"
+                    })
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(),
             )
             Button(onClick = {

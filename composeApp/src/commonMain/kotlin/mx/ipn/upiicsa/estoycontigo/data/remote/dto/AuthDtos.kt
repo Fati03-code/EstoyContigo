@@ -52,4 +52,5 @@ data class MoodDocument(
     val createdAt: Long,
     val updatedAt: Long,
     val photoPath: String?,
+    val otherReason: String = "",
 )
