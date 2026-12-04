@@ -55,9 +55,9 @@ class AuthRepository(
             val localName = prefs.currentSettings().userName.trim()
                 .takeIf { owner == null || owner.equals(mail, ignoreCase = true) }.orEmpty()
             val name = remoteName.ifBlank { localName.ifBlank { mail.substringBefore('@') } }
-            if (remoteName.isBlank() && localName.isNotBlank()) runCatching { api.updateDisplayName(r.idToken, localName) }
             prefs.setLoggedIn(true, name)
             prefs.setUserNameEmail(mail)
+            if (remoteName.isBlank() && localName.isNotBlank()) runCatching { api.updateDisplayName(r.idToken, localName) }
             name
         }
     }
@@ -78,10 +78,12 @@ class AuthRepository(
         return runCloud {
             val r = api.signUp(mail, password)
             prefs.saveSession(AuthSession(r.localId, r.email ?: mail, r.idToken, r.refreshToken, expiry(r.expiresIn)))
-            runCatching { api.updateDisplayName(r.idToken, cleanName) }
-            runCatching { api.sendEmailVerification(r.idToken) }
+            // La sesión queda completa antes de las llamadas de red: si el estudiante
+            // cierra sesión mientras terminan, no se vuelve a abrir el diario.
             prefs.setLoggedIn(true, cleanName)
             prefs.setUserNameEmail(mail)
+            runCatching { api.updateDisplayName(r.idToken, cleanName) }
+            runCatching { api.sendEmailVerification(r.idToken) }
             cleanName
         }
     }
