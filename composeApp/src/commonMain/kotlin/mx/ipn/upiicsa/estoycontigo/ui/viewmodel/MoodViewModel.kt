@@ -125,7 +125,8 @@ class MoodViewModel(
         viewModelScope.launch {
             val recent = repository.recent(5)
             repository.save(draft).onSuccess { entry ->
-                val risk = RiskDetector.evaluate("${entry.note} ${entry.otherReason}", listOf(entry) + recent)
+                val risk = if (RiskDetector.noteSuggestsCrisis(entry.otherReason)) RiskLevel.POSSIBLE_CRISIS
+                else RiskDetector.evaluate(entry.note, listOf(entry) + recent)
                 prefs.currentSettings().takeIf { it.missingReminderEnabled }?.let {
                     reminders.refreshMissingEntry(it.missingReminderHour, it.missingReminderMinute, registeredToday = true)
                 }
