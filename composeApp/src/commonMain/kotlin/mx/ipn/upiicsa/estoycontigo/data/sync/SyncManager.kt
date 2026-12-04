@@ -47,8 +47,14 @@ class SyncManager(
                     dao.deleteById(entry.id)
                     deleted++
                 } else {
-                    val remotePhoto = uploadPhotoIfNeeded(entry, session.uid, session.idToken)
+                    val photoUpload = runCatching { uploadPhotoIfNeeded(entry, session.uid, session.idToken) }
+                    val remotePhoto = photoUpload.getOrNull()
                     firestore.upsertMood(session.uid, session.idToken, entry.toDocument(remotePhoto))
+                    // Sin Storage se respalda el texto, pero el registro sigue pendiente para no perder la foto.
+                    if (photoUpload.isFailure) {
+                        failed++
+                        continue
+                    }
                     val marked = dao.markSynced(entry.id, remotePhoto, entry.updatedAt)
                     if (marked == 0 && dao.getById(entry.id) == null) {
                         // Se borró localmente mientras se subía: revertir la copia en la nube.
