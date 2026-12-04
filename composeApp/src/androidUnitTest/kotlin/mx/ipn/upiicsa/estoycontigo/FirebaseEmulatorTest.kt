@@ -19,8 +19,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * Prueba E2E contra Firebase Emulator Suite (Auth + Firestore + Storage) con las reglas reales.
- * Ejecutar: firebase emulators:exec --project demo-estoycontigo --only auth,firestore,storage \
+ * Prueba E2E contra Firebase Emulator Suite (Auth + Firestore, fotos incluidas) con las reglas reales.
+ * Ejecutar: firebase emulators:exec --project demo-estoycontigo --only auth,firestore \
  *   "FIREBASE_EMULATOR_HOST=127.0.0.1 ./gradlew :composeApp:testDebugUnitTest --tests '*FirebaseEmulatorTest*'"
  */
 class FirebaseEmulatorTest {

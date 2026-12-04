@@ -3,6 +3,7 @@ package mx.ipn.upiicsa.estoycontigo.data.remote
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.submitForm
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -30,11 +31,11 @@ class FirebaseAuthApi(private val client: HttpClient, private val config: Fireba
         postJson(config.authUrl("signInWithPassword"), EmailPasswordRequest(email, password)).body()
 
     suspend fun sendPasswordReset(email: String) {
-        postJson(config.authUrl("sendOobCode"), PasswordResetRequest(email, requestType = "PASSWORD_RESET"))
+        postJson(config.authUrl("sendOobCode"), PasswordResetRequest(email, requestType = "PASSWORD_RESET"), EMAIL_LOCALE)
     }
 
     suspend fun sendEmailVerification(idToken: String) {
-        postJson(config.authUrl("sendOobCode"), VerifyEmailRequest(idToken, requestType = "VERIFY_EMAIL"))
+        postJson(config.authUrl("sendOobCode"), VerifyEmailRequest(idToken, requestType = "VERIFY_EMAIL"), EMAIL_LOCALE)
     }
 
     suspend fun updateDisplayName(idToken: String, displayName: String) {
@@ -56,11 +57,17 @@ class FirebaseAuthApi(private val client: HttpClient, private val config: Fireba
         return response.ensureSuccess().body()
     }
 
-    private suspend inline fun <reified T : Any> postJson(url: String, body: T): HttpResponse =
+    private suspend inline fun <reified T : Any> postJson(url: String, body: T, locale: String? = null): HttpResponse =
         client.post(url) {
             contentType(ContentType.Application.Json)
+            locale?.let { header("X-Firebase-Locale", it) }
             setBody(body)
         }.ensureSuccess()
+
+    private companion object {
+        /** Idioma de los correos de verificación y recuperación (plantilla en español). */
+        const val EMAIL_LOCALE = "es-419"
+    }
 }
 
 suspend fun HttpResponse.ensureSuccess(): HttpResponse {
