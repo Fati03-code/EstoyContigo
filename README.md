@@ -1,8 +1,12 @@
 # EstoyContigo
 
-App de acompañamiento emocional para estudiantes de UPIICSA-IPN, para **Android e iOS**. Hecha con Kotlin Multiplatform + Compose Multiplatform en Android Studio.
+App de acompañamiento emocional para estudiantes de UPIICSA-IPN, para **Android**. Hecha con Kotlin Multiplatform + Compose Multiplatform en Android Studio; el código compartido deja preparado el objetivo iOS.
 
 > EstoyContigo **no sustituye la atención psicológica o médica profesional**. Si estás en peligro, llama al **911** o a la **Línea de la Vida 800 911 2000** (24 h, gratuita).
+
+## Descarga
+
+APK firmado (versión 2.0): [EstoyContigo-2.0.apk](https://github.com/Fati03-code/EstoyContigo/releases/download/v2.0/EstoyContigo-2.0.apk) · [Release v2.0](https://github.com/Fati03-code/EstoyContigo/releases/tag/v2.0)
 
 ## Funciones
 
@@ -17,13 +21,32 @@ App de acompañamiento emocional para estudiantes de UPIICSA-IPN, para **Android
 | Directorio de apoyo | Precargado en Room (offline). Con GPS se ordena por cercanía; botones para llamar, escribir y abrir el mapa. |
 | Notificaciones | Recordatorio diario "¿Cómo te sientes hoy?" y modo época de exámenes. Sin datos emocionales en la pantalla de bloqueo. |
 | Detección de riesgo | Si una nota contiene frases de crisis, o hay 3 registros "mal" o "muy mal" entre los últimos 5, la app muestra apoyo y líneas de crisis. No diagnostica. |
-| Cuenta y nube (opcional) | Firebase Auth + Firestore + Storage con reglas por usuario. Sin cuenta, la app funciona completa en el teléfono. |
+| Cuenta y nube (opcional) | Firebase Auth + Firestore (registros y fotos comprimidas) con reglas por usuario. Sin cuenta, la app funciona completa en el teléfono. |
 | Ajustes | Tema claro/oscuro/sistema, vibración, contacto de confianza, recordatorios, borrar todos mis datos y borrar cuenta. |
 | Accesibilidad | Descripciones para TalkBack/VoiceOver, texto escalable, contraste AA y áreas táctiles de 48 dp. |
 
 ## Arquitectura
 
 MVVM + Repository, con **Room como única fuente de verdad (SSOT)**. Ver [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
+### Patrón MVVM y separación de responsabilidades
+
+| Capa | Paquete (`composeApp/src/commonMain/kotlin/mx/ipn/upiicsa/estoycontigo/`) | Responsabilidad |
+|---|---|---|
+| View | `ui/screens`, `ui/components`, `ui/navigation`, `ui/theme` | Pantallas Compose. Solo muestran el estado y envían eventos al ViewModel. |
+| ViewModel | `ui/viewmodel` | Estado de cada pantalla en `StateFlow`; borradores en `SavedStateHandle`. |
+| Dominio | `domain/model`, `domain/usecase` | Modelos y reglas de negocio puras: validaciones, detección de riesgo, resumen semanal. |
+| Datos | `data/repository`, `data/local`, `data/prefs`, `data/remote`, `data/sync` | Repositorios sobre Room (SSOT), DataStore, Firebase REST y la sincronización. |
+| Plataforma | `platform` (interfaces) y `androidMain/.../platform`, `work`, `widget` | Cámara, GPS, acelerómetro, notificaciones y WorkManager detrás de interfaces. |
+| Inyección | `di` | Koin conecta las capas sin que dependan de implementaciones concretas. |
+
+### Ciclo de vida sin bloquear el hilo principal
+
+- Los ViewModels lanzan su trabajo en `viewModelScope`, que se cancela al destruirse la pantalla.
+- La UI recolecta el estado con `collectAsStateWithLifecycle`, que deja de escuchar en segundo plano.
+- Room (`setQueryCoroutineContext(Dispatchers.IO)`), DataStore y Ktor usan funciones `suspend` y `Flow`.
+- La lectura y compresión de fotos y la exportación a PDF corren en `Dispatchers.IO`.
+- La sincronización y los recordatorios corren en WorkManager y AlarmManager, fuera de la UI.
 
 ```
 composeApp/src/
@@ -33,7 +56,7 @@ composeApp/src/
   commonTest/   Pruebas unitarias multiplataforma
   androidUnitTest/  Pruebas E2E con Firebase Emulator
 iosApp/         Proyecto Xcode (SwiftUI host)
-firebase/       Reglas de Firestore y Storage
+firebase/       Reglas de seguridad de Firestore
 docs/           Privacidad, Seguridad de los datos, matriz de pruebas, bitácora de IA
 ```
 
@@ -42,7 +65,7 @@ docs/           Privacidad, Seguridad de los datos, matriz de pruebas, bitácora
 | Lenguaje / UI | Kotlin 2.2.21, Compose Multiplatform 1.9.3, Material 3 |
 | Persistencia | Room 2.8.4 (KMP), DataStore Preferences |
 | Segundo plano | WorkManager 2.10.5 (Android); al abrir y al reconectar (iOS) |
-| Nube | Firebase Auth, Firestore y Storage vía REST con Ktor |
+| Nube | Firebase Auth y Firestore vía REST con Ktor |
 | DI | Koin |
 | Android | minSdk 26, target/compileSdk 36, R8 activado |
 
@@ -69,10 +92,10 @@ FIREBASE_PROJECT_ID=...
 FIREBASE_STORAGE_BUCKET=...appspot.com
 ```
 
-Activa Email/Password en Authentication, crea Firestore y Storage, y publica las reglas:
+Activa Email/Password en Authentication, crea Firestore y publica las reglas:
 
 ```bash
-firebase deploy --only firestore:rules,storage --project <tu-proyecto>
+firebase deploy --only firestore:rules --project <tu-proyecto>
 ```
 
 ### Pruebas con Firebase Emulator

@@ -16,7 +16,7 @@ flowchart TB
     Room[("Room\n(SSOT)")]
     DS[("DataStore\npreferencias y sesión")]
     Sync["SyncManager"]
-    Remote["Firebase REST (Ktor)\nAuth · Firestore · Storage"]
+    Remote["Firebase REST (Ktor)\nAuth · Firestore"]
   end
   subgraph Platform["Plataforma (expect/actual vía interfaces)"]
     HW["Cámara · GPS · Acelerómetro"]
@@ -47,7 +47,7 @@ sequenceDiagram
   R-->>U: Aparece en el diario (naranja)
   Note over W: Al reconectar / cada 6 h
   W->>R: pendientes()
-  W->>F: Subir foto (Storage) y documento (Firestore)
+  W->>F: Subir foto comprimida y documento (Firestore)
   F-->>W: 200 OK
   W->>R: markSynced(id, updatedAt)
   R-->>U: El registro cambia a verde
@@ -66,7 +66,7 @@ sequenceDiagram
 
 ## Seguridad
 
-- Rutas en la nube: `users/{uid}/moods/{id}` y `users/{uid}/photos/{id}.jpg`. Las reglas de `firebase/` solo permiten acceso al dueño y validan tipos y tamaños.
+- Rutas en la nube: `users/{uid}/moods/{id}` y `users/{uid}/photos/{id}` (foto en bytes, máximo 1 MB). Las reglas de `firebase/` solo permiten acceso al dueño y validan tipos y tamaños.
 - Claves de Firebase y keystore fuera de git (`local.properties`, `keystore.properties`).
 - `android:allowBackup="false"` y `data_extraction_rules` excluyen la base de datos, las preferencias y las fotos de las copias en la nube y de la transferencia entre dispositivos.
 - Fotos guardadas en almacenamiento privado, comprimidas y sin metadatos GPS.
