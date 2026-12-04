@@ -113,7 +113,8 @@ class SyncManager(
         entry.photoRemotePath?.let { return it }
         val local = entry.photoPath ?: return null
         val bytes = photos.readBytes(local) ?: return null
-        return storage.uploadPhoto(token, storage.photoPath(uid, entry.id), bytes)
+        // Sin Storage (plan Spark) se respaldan solo los textos.
+        return runCatching { storage.uploadPhoto(token, storage.photoPath(uid, entry.id), bytes) }.getOrNull()
     }
 
     private fun MoodEntryEntity.toDocument(remotePhoto: String?) = MoodDocument(
