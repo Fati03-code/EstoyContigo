@@ -7,7 +7,7 @@ service cloud.firestore {
       allow create, update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(
-             ['emotion', 'intensity', 'note', 'tags', 'createdAt', 'updatedAt', 'photoPath'])
+             ['emotion', 'intensity', 'note', 'tags', 'createdAt', 'updatedAt', 'photoPath', 'otherReason'])
         && request.resource.data.emotion is string
         && request.resource.data.intensity is int
         && request.resource.data.intensity >= 1 && request.resource.data.intensity <= 5
@@ -16,7 +16,10 @@ service cloud.firestore {
         && request.resource.data.tags is string
         && request.resource.data.tags.size() <= 400
         && request.resource.data.createdAt is int
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('otherReason' in request.resource.data)
+            || (request.resource.data.otherReason is string
+                && request.resource.data.otherReason.size() <= 80));
     }
     // Todo lo demás está denegado por defecto.
     match /{document=**} {
