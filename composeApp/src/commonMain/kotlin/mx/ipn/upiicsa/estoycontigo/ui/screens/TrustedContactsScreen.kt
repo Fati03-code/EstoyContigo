@@ -67,7 +67,7 @@ fun TrustedContactsScreen(onBack: () -> Unit, vm: SettingsViewModel = koinViewMo
             SectionTitle(if (contacts.isEmpty()) "Agregar contacto" else "Agregar otro contacto")
             OutlinedTextField(name, { name = it }, label = { Text("Nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
-                phone, { phone = it.filter(Char::isDigit).take(CredentialsValidator.PHONE_DIGITS); phoneError = false },
+                phone, { phone = it.trim().removePrefix("+52").filter(Char::isDigit).take(CredentialsValidator.PHONE_DIGITS); phoneError = false },
                 label = { Text("Teléfono (10 dígitos)") }, singleLine = true,
                 isError = phoneError,
                 supportingText = {
