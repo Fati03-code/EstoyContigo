@@ -7,10 +7,13 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
+/** encodeDefaults: sin él no se envía returnSecureToken y Firebase no devuelve refreshToken. */
+internal val FirebaseJson = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
+
 fun createHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) {
     expectSuccess = false
     install(ContentNegotiation) {
-        json(Json { ignoreUnknownKeys = true; explicitNulls = false })
+        json(FirebaseJson)
     }
     install(HttpTimeout) {
         requestTimeoutMillis = 30_000
