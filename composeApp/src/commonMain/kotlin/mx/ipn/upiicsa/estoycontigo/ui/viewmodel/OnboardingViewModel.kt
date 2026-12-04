@@ -3,7 +3,6 @@ package mx.ipn.upiicsa.estoycontigo.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
@@ -90,13 +89,12 @@ class AuthViewModel(
             return
         }
         _state.update { it.copy(isLoading = true, message = null) }
-        viewModelScope.launch {
+        viewModelScope.launch(NonCancellable) {
             val result = if (s.isSignUp) auth.signUp(s.name, s.email, s.password) else auth.signIn(s.email, s.password)
             result.onSuccess {
                 prefs.setAccountStepDone(true)
                 if (auth.isCloudAvailable) {
-                    // Al iniciar sesión, Inicio reemplaza esta pantalla; la restauración no debe cancelarse.
-                    withContext(NonCancellable) { runCatching { sync.restoreFromCloud() } }
+                    runCatching { sync.restoreFromCloud() }
                     syncScheduler.requestSync()
                 }
                 _state.update { it.copy(isLoading = false, password = "") }

@@ -1,8 +1,10 @@
 package mx.ipn.upiicsa.estoycontigo.data.repository
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import mx.ipn.upiicsa.estoycontigo.config.FirebaseConfig
 import mx.ipn.upiicsa.estoycontigo.data.prefs.PreferencesStore
 import mx.ipn.upiicsa.estoycontigo.data.remote.FirebaseAuthApi
@@ -116,9 +118,11 @@ class AuthRepository(
 
     private fun <T> failure(message: String): Result<T> = Result.failure(IllegalStateException(message))
 
+    // Al guardar la sesión, la app navega a Inicio y cancela la pantalla de cuenta;
+    // la operación debe terminar para no perder el nombre del estudiante.
     private suspend fun <T> runCloud(block: suspend () -> T): Result<T> =
         try {
-            Result.success(block())
+            Result.success(withContext(NonCancellable) { block() })
         } catch (e: RemoteException) {
             Result.failure(IllegalStateException(authErrorToSpanish(e.message)))
         } catch (e: Exception) {

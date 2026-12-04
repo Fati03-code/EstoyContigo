@@ -276,7 +276,9 @@ private fun MainShell(nav: NavHostController, start: Route, isOnline: Boolean) {
                         canGoBack = nav.previousBackStackEntry != null,
                         onBack = { nav.popBackStack() },
                         onDone = {
-                            if (nav.previousBackStackEntry != null) nav.popBackStack()
+                            // Al iniciar sesión, Inicio pudo reemplazar ya esta pantalla.
+                            if (nav.currentDestination?.hasRoute(Route.Account::class) != true) Unit
+                            else if (nav.previousBackStackEntry != null) nav.popBackStack()
                             else nav.navigate(Route.Home) { popUpTo(Route.Account) { inclusive = true } }
                         },
                         onCrisis = { nav.navigate(Route.Crisis) },
