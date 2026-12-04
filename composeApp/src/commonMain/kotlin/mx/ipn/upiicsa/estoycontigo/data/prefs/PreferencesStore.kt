@@ -55,6 +55,7 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         val lastSyncAt = longPreferencesKey("last_sync_at")
         val directorySeedVersion = intPreferencesKey("directory_seed_version")
         val userName = stringPreferencesKey("user_name")
+        val userNameEmail = stringPreferencesKey("user_name_email")
         val loggedIn = booleanPreferencesKey("logged_in")
         val localEmail = stringPreferencesKey("local_email")
         val localPasswordHash = stringPreferencesKey("local_password_hash")
@@ -166,6 +167,10 @@ class PreferencesStore(private val dataStore: DataStore<Preferences>) {
         it[Keys.loggedIn] = loggedIn
         if (userName != null) it[Keys.userName] = userName
     }
+
+    /** Correo de la cuenta en la nube a la que pertenece el nombre guardado; null si se desconoce. */
+    suspend fun userNameEmail(): String? = dataStore.data.first()[Keys.userNameEmail]
+    suspend fun setUserNameEmail(email: String) = dataStore.edit { it[Keys.userNameEmail] = email }
 
     suspend fun saveSession(session: AuthSession) = dataStore.edit {
         it[Keys.authUid] = session.uid
